@@ -38,41 +38,41 @@
     <style>
         /* Дизайн-токены в стиле Apple Health / Linear (без кислотных/неоновых эффектов) */
         :root {
-            --bg-canvas: #F5F6F8;
+            --bg-canvas: #F4F6F1;
             --bg-card: #FFFFFF;
-            --bg-subtle: #ECEEF2;
-            --bg-pill: #F3F4F6;
-            --border-subtle: #E5E7EB;
-            --text-primary: #111827;
-            --text-secondary: #6B7280;
-            --accent-blue: #2563EB;
-            --accent-blue-hover: #1D4ED8;
-            --accent-blue-soft: rgba(37, 99, 235, 0.10);
-            --accent-emerald: #10B981;
-            --accent-emerald-soft: rgba(16, 185, 129, 0.12);
-            --card-shadow: 0 1px 3px rgba(17, 24, 39, 0.04), 0 1px 2px rgba(17, 24, 39, 0.02);
-            --dock-bg: rgba(255, 255, 255, 0.84);
-            --dock-border: rgba(229, 231, 235, 0.92);
-            --dock-shadow: 0 14px 34px -6px rgba(17, 24, 39, 0.14), 0 4px 12px -2px rgba(17, 24, 39, 0.06);
+            --bg-subtle: #E9EDE6;
+            --bg-pill: #F0F3EE;
+            --border-subtle: #E0E7DF;
+            --text-primary: #17241C;
+            --text-secondary: #647268;
+            --accent-blue: #287A58;
+            --accent-blue-hover: #206547;
+            --accent-blue-soft: rgba(40, 122, 88, 0.10);
+            --accent-emerald: #27865F;
+            --accent-emerald-soft: rgba(39, 134, 95, 0.12);
+            --card-shadow: 0 5px 18px rgba(35, 55, 39, 0.055), 0 1px 3px rgba(35, 55, 39, 0.035);
+            --dock-bg: rgba(255, 255, 255, 0.91);
+            --dock-border: rgba(220, 230, 219, 0.96);
+            --dock-shadow: 0 16px 42px -8px rgba(32, 60, 39, 0.22), 0 5px 14px -3px rgba(32, 60, 39, 0.08);
         }
 
         html.dark {
-            --bg-canvas: #101216;
-            --bg-card: #191C22;
-            --bg-subtle: #14171D;
-            --bg-pill: #222630;
-            --border-subtle: #272B36;
-            --text-primary: #F3F4F6;
-            --text-secondary: #9CA3AF;
-            --accent-blue: #2563EB;
-            --accent-blue-hover: #3B82F6;
-            --accent-blue-soft: rgba(37, 99, 235, 0.18);
-            --accent-emerald: #10B981;
-            --accent-emerald-soft: rgba(16, 185, 129, 0.16);
-            --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-            --dock-bg: rgba(25, 28, 34, 0.84);
-            --dock-border: rgba(55, 62, 77, 0.72);
-            --dock-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.58), 0 6px 16px -3px rgba(0, 0, 0, 0.36);
+            --bg-canvas: #111914;
+            --bg-card: #19211B;
+            --bg-subtle: #151D17;
+            --bg-pill: #222C24;
+            --border-subtle: #2A382D;
+            --text-primary: #F0F5EF;
+            --text-secondary: #A2B0A4;
+            --accent-blue: #70C293;
+            --accent-blue-hover: #88D4A7;
+            --accent-blue-soft: rgba(112, 194, 147, 0.16);
+            --accent-emerald: #70C293;
+            --accent-emerald-soft: rgba(112, 194, 147, 0.16);
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+            --dock-bg: rgba(25, 33, 27, 0.92);
+            --dock-border: rgba(69, 91, 72, 0.8);
+            --dock-shadow: 0 18px 42px -8px rgba(0, 0, 0, 0.58), 0 6px 18px -4px rgba(0, 0, 0, 0.34);
         }
 
         * {
@@ -208,8 +208,52 @@
             touch-action: manipulation;
         }
 
-        .tactile-btn:active {
-            transform: scale(0.96);
+        .tactile-btn:active { transform: scale(0.96); }
+
+        /* Обновлённая спортивная тема: мягкий шалфей, тёмный лес и чистые поверхности */
+        body {
+            background-image: radial-gradient(ellipse at 50% -12%, rgba(104, 160, 112, 0.10), transparent 42%);
+            letter-spacing: -0.01em;
+        }
+        html.dark body { background-image: radial-gradient(ellipse at 50% -12%, rgba(66, 128, 81, 0.17), transparent 44%); }
+        .app-shell { max-width: 680px; }
+        header h1 { font-size: clamp(1.8rem, 7vw, 2.25rem); letter-spacing: -0.055em; }
+        .surface-card { border-radius: 24px; box-shadow: var(--card-shadow); }
+        .segmented-container { border-radius: 20px; padding: 5px; box-shadow: inset 0 1px 1px rgba(24, 44, 26, 0.035); }
+        .segmented-container button { min-height: 54px; padding: 9px 10px; border-radius: 15px; }
+        #active-day-title { letter-spacing: -0.035em; }
+        #day-progress-bar { background: linear-gradient(90deg, #55A878, var(--accent-emerald)) !important; }
+        #exercises-list > article {
+            border-radius: 24px;
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        }
+        #exercises-list > article:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(35, 55, 39, 0.08); }
+        html.dark #exercises-list > article:hover { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28); }
+        .set-btn-idle { background: linear-gradient(180deg, var(--bg-card), var(--bg-pill)); }
+        .set-btn-idle:hover { border-color: var(--accent-emerald); }
+        .set-btn-done { background: linear-gradient(135deg, #3A9A6A, #24764F); }
+        #btn-finish-workout {
+            min-height: 54px;
+            background: linear-gradient(135deg, #319667, #20754F) !important;
+            box-shadow: 0 8px 18px rgba(39, 134, 95, 0.22);
+            transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+        }
+        #btn-finish-workout:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 11px 23px rgba(39, 134, 95, 0.27); }
+        .floating-timer-dock { border-radius: 26px; }
+        #timer-display { letter-spacing: -0.06em; }
+        #timer-minus, #timer-plus { width: 44px; height: 44px; border-radius: 15px; }
+        #timer-toggle { height: 44px; border-radius: 15px; }
+        #timer-reset, #btn-reset-day, #toggle-theme { width: 44px; height: 44px; }
+        .quick-rest-trigger { min-height: 38px; padding: 2px 4px; }
+        button:focus-visible { outline: 3px solid rgba(39, 134, 95, 0.55); outline-offset: 3px; }
+        @media (max-width: 420px) {
+            .app-shell { padding-left: 12px; padding-right: 12px; }
+            header { margin-bottom: 16px !important; }
+            .segmented-container button { padding-left: 7px; padding-right: 7px; }
+            .floating-timer-dock { left: 8px; right: 8px; border-radius: 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
@@ -340,16 +384,19 @@
 
         <!-- История завершённых тренировок -->
         <section class="surface-card rounded-[20px] p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                     <svg class="w-4 h-4 text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     <h3 class="text-sm font-semibold text-primary">История тренировок</h3>
                 </div>
-                <button id="btn-clear-history" type="button" class="text-xs text-secondary hover:text-primary transition hidden">
-                    Очистить
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-export-data" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-medium text-secondary hover:text-primary" style="background-color: var(--bg-pill);" aria-label="Скачать резервную копию">Экспорт</button>
+                    <button id="btn-import-data" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-medium text-secondary hover:text-primary" style="background-color: var(--bg-pill);" aria-label="Загрузить резервную копию">Импорт</button>
+                    <button id="btn-clear-history" type="button" class="text-xs text-secondary hover:text-primary transition hidden">Очистить</button>
+                </div>
+                <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" aria-label="Файл резервной копии">
             </div>
             <div id="history-list" class="space-y-2">
                 <!-- Записи истории генерируются через JS -->
@@ -1000,6 +1047,14 @@
             } else {
                 badge.classList.add('hidden');
             }
+            const finishButton = document.getElementById('btn-finish-workout');
+            const alreadyRecorded = !!state.completedDays[day.id];
+            finishButton.disabled = alreadyRecorded;
+            finishButton.setAttribute('aria-disabled', String(alreadyRecorded));
+            finishButton.style.opacity = alreadyRecorded ? '0.65' : '1';
+            finishButton.innerHTML = alreadyRecorded
+                ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Тренировка уже записана'
+                : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Завершить и записать тренировку';
 
             const listEl = document.getElementById('exercises-list');
             listEl.innerHTML = '';
@@ -1154,31 +1209,89 @@
         function renderHistory() {
             const listEl = document.getElementById('history-list');
             const clearBtn = document.getElementById('btn-clear-history');
+            listEl.replaceChildren();
 
             if (!state.history || state.history.length === 0) {
                 clearBtn.classList.add('hidden');
-                listEl.innerHTML = `
-                    <p class="text-xs text-secondary py-1">
-                        Пока нет записей. После выполнения подходов нажмите «Завершить и записать тренировку».
-                    </p>
-                `;
+                const empty = document.createElement('p');
+                empty.className = 'text-xs text-secondary py-1';
+                empty.textContent = 'Пока нет записей. После выполнения подходов нажмите «Завершить и записать тренировку».';
+                listEl.appendChild(empty);
                 return;
             }
 
             clearBtn.classList.remove('hidden');
-            listEl.innerHTML = state.history.slice(0, 12).map(item => `
-                <div class="flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl text-xs"
-                    style="background-color: var(--bg-pill);">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent-emerald);"></span>
-                        <span class="font-medium text-primary truncate">${item.dayTitle}</span>
-                    </div>
-                    <div class="flex items-center gap-3 shrink-0 text-secondary timer-digits">
-                        <span>${item.setsCount}</span>
-                        <span>${item.dateStr}</span>
-                    </div>
-                </div>
-            `).join('');
+            state.history.slice(0, 12).forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl text-xs';
+                row.style.backgroundColor = 'var(--bg-pill)';
+                const titleWrap = document.createElement('div');
+                titleWrap.className = 'flex items-center gap-2 min-w-0';
+                const dot = document.createElement('span');
+                dot.className = 'w-2 h-2 rounded-full shrink-0';
+                dot.style.backgroundColor = 'var(--accent-emerald)';
+                const title = document.createElement('span');
+                title.className = 'font-medium text-primary truncate';
+                title.textContent = String(item?.dayTitle || 'Тренировка');
+                titleWrap.append(dot, title);
+                const details = document.createElement('div');
+                details.className = 'flex items-center gap-3 shrink-0 text-secondary timer-digits';
+                const sets = document.createElement('span');
+                sets.textContent = String(item?.setsCount || '');
+                const date = document.createElement('span');
+                date.textContent = String(item?.dateStr || '');
+                details.append(sets, date);
+                row.append(titleWrap, details);
+                listEl.appendChild(row);
+            });
+        }
+
+        function exportBackup() {
+            const backup = { app: 'calisthenics-tracker', version: 1, exportedAt: new Date().toISOString(), state };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `tracker-trenirovok-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Резервная копия скачана', true);
+        }
+
+        function importBackup(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const imported = parsed?.state || parsed;
+                    if (!imported || typeof imported !== 'object' || Array.isArray(imported) ||
+                        !Array.isArray(imported.history) || typeof imported.completedSets !== 'object' ||
+                        imported.completedSets === null || typeof imported.settings !== 'object' || imported.settings === null) {
+                        throw new Error('Некорректный формат резервной копии');
+                    }
+                    showConfirmModal('Восстановить резервную копию?', 'Текущие отметки и история будут заменены данными из файла.', () => {
+                        const validDay = WORKOUT_PLAN.some(day => day.id === imported.activeDayId);
+                        state = {
+                            activeDayId: validDay ? imported.activeDayId : WORKOUT_PLAN[0].id,
+                            completedSets: imported.completedSets,
+                            completedDays: imported.completedDays && typeof imported.completedDays === 'object' ? imported.completedDays : {},
+                            openTips: imported.openTips && typeof imported.openTips === 'object' ? imported.openTips : {},
+                            history: imported.history.slice(0, 500).filter(item => item && typeof item === 'object').map(item => ({ id: Number(item.id) || Date.now(), dayId: String(item.dayId || '').slice(0, 40), dayTitle: String(item.dayTitle || 'Тренировка').slice(0, 120), setsCount: String(item.setsCount || '').slice(0, 30), dateStr: String(item.dateStr || '').slice(0, 60) })),
+                            settings: { darkMode: !!imported.settings.darkMode, autoStartTimer: imported.settings.autoStartTimer !== false }
+                        };
+                        saveState();
+                        renderAll();
+                        showToast('Резервная копия восстановлена', true);
+                    });
+                } catch (error) {
+                    console.error('Ошибка импорта резервной копии:', error);
+                    showToast('Не удалось прочитать файл. Выберите резервную копию JSON.');
+                }
+            };
+            reader.onerror = () => showToast('Не удалось прочитать выбранный файл.');
+            reader.readAsText(file);
         }
 
         /**
@@ -1392,6 +1505,10 @@
                 const day = WORKOUT_PLAN.find(d => d.id === state.activeDayId) || WORKOUT_PLAN[0];
                 const stats = getDayStats(day);
 
+                if (state.completedDays[day.id]) {
+                    showToast('Эта тренировка уже записана. Сбросьте день, чтобы начать новый круг.');
+                    return;
+                }
                 if (stats.doneSets === 0) {
                     showToast('Отметьте хотя бы один подход перед завершением.');
                     return;
@@ -1416,6 +1533,7 @@
 
                 saveState();
                 renderDayTabs();
+                renderActiveDay();
                 renderHistory();
                 showToast(`Тренировка «${day.shortTitle}» записана в историю!`, true);
             });
@@ -1437,6 +1555,15 @@
                         showToast(`Отметки для «${day.shortTitle}» сброшены`);
                     }
                 );
+            });
+
+            document.getElementById('btn-export-data').addEventListener('click', exportBackup);
+            const backupInput = document.getElementById('backup-file-input');
+            document.getElementById('btn-import-data').addEventListener('click', () => backupInput.click());
+            backupInput.addEventListener('change', () => {
+                const file = backupInput.files?.[0];
+                if (file) importBackup(file);
+                backupInput.value = '';
             });
 
             // Очистить историю тренировок
