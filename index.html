@@ -1,494 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Трекер тренировок — Турник и свой вес</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+try {const mode=JSON.parse(localStorage.getItem('calisthenics_tracker_v3'))?.prefs?.theme;
+if(mode==='dark'||mode==='light') document.documentElement.dataset.mode=mode} catch{}
+</script>
+<title>Тренировки · Турник и свой вес</title>
+<meta name="theme-color" content="#f2f5ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тренировки">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f2f5ef;--sheet:#fff;--ink:#152b22;--muted:#586b60;--line:#dce5dc;--soft:#f1f5f0;--pill:#e1f1e7;--green:#146344;--on:#fff;--danger:#a92b38;--track:#d5e0d6;--shadow:0 6px 20px #17342505,0 1px 2px #17342506;--r:24px;--pad:clamp(16px,4.6vw,26px);--dock:82px;--safe:env(safe-area-inset-bottom,0px)}
+:root[data-mode=light]{color-scheme:light}
+:root[data-mode=dark]{color-scheme:dark;--bg:#101914;--sheet:#1b2821;--ink:#f3f8f2;--muted:#adc0b3;--line:#33463a;--soft:#25352c;--pill:#244634;--green:#8cddb0;--on:#0d2b1d;--danger:#ffa3a7;--track:#394d40;--shadow:0 6px 24px #0001}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-bottom:calc(var(--dock) + var(--safe) + 32px);background:var(--bg);accent-color:var(--green)}
+body{margin:0;color:var(--ink);font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.012em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+main:focus{outline:none}
+main,#warning{width:min(100%,1080px);margin:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) max(env(safe-area-inset-right,0px),14px) calc(var(--dock) + var(--safe) + 38px) max(env(safe-area-inset-left,0px),14px)}
+main{--max:640px}main>*{max-width:var(--max);margin-inline:auto}
+#warning{padding-bottom:0;color:var(--danger);font-weight:600}
+body.has-timer{--dock:170px}
+.sr,.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.skip{color:var(--green)}
+h1,h2,h3,p,figure,fieldset,ul{margin:0;padding:0;border:0}
+h1,h2,h3,b,strong{line-height:1.22;font-weight:680;letter-spacing:-.032em}
+h1{font-size:clamp(28px,6.6vw,36px);letter-spacing:-.047em}
+h2{font-size:21px}h3{font-size:17px}
+p,h1,h2,h3,span,b,strong,summary{overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit;max-width:100%;margin:0}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button{border:none;background:var(--soft);border-radius:14px;min-height:44px;min-width:44px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.25;font-size:14px;font-weight:620;transition:background .16s,transform .15s,filter .15s}
+button:active:not(:disabled){transform:scale(.97)}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(.95)}.flat:hover,.rowbtn:hover{background:var(--soft)}}
+button:disabled{opacity:.48;cursor:default}
+svg{display:block;flex:none}
+.icon{width:20px;height:20px;vertical-align:middle}
+.ic{padding:0;width:44px;flex:none}
+.small,.sub,small{font-size:14px;line-height:1.45;letter-spacing:-.005em}
+.sub,small,.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.tag{color:var(--green);font-size:11.5px;font-weight:730;text-transform:uppercase;letter-spacing:.103em}
+.primary{color:var(--on);background:var(--green)}
+.tinted,.badge{background:var(--pill);color:var(--green)}
+.badge{padding:6px 10px;border-radius:20px;font-size:13px;font-weight:650;display:inline-flex;align-items:center;gap:5px}
+.green{color:var(--green)}
+.flat,.link,.rowbtn{background:transparent;padding:0}
+.link{color:var(--green);font-size:14px}
+.danger{color:var(--danger)}
+.wide{width:100%}.large{min-height:54px;font-size:16px;border-radius:16px}
+.row,.split,.wrap{display:flex;align-items:center;gap:10px}
+.split{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.tight{gap:6px}.top{align-items:flex-start}.center{text-align:center}.end{text-align:right}.grow{flex:1;min-width:0}
+.stack,.columns,.grid{display:grid;min-width:0;gap:16px;align-content:start}
+.stack>* , .columns>* ,.grid>*{min-width:0}
+.columns{align-items:start}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stack.compact{gap:9px}
+.panel,dialog{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--pad)}
+.head{padding:0 4px;margin-bottom:19px}
+.head .tag{margin-bottom:5px}
+.head .ic{background:var(--sheet);border:1px solid var(--line)}
+.rowbtn{width:100%;text-align:left;justify-content:space-between;gap:10px;min-height:60px;font-size:15px;padding:10px 0}
+.rowbtn .sub,.item .sub{display:block;font-weight:450;margin-top:3px;font-size:13px}
+.rowbtn b,.item b{font-size:15.5px;letter-spacing:-.013em}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;min-height:60px}
+.lines>:not(:first-child){border-top:1px solid var(--line);border-radius:0}
+.num{width:34px;height:34px;display:inline-grid;place-items:center;flex:none;border-radius:12px;font-size:14px;background:var(--soft);color:var(--muted);font-weight:650}
+.num.hit{background:var(--pill);color:var(--green)}
+.selected .num{background:var(--green);color:var(--on)}
+.selected b{color:var(--green)}
+.segment{display:flex;gap:3px;background:var(--track);background:color-mix(in srgb,var(--track) 50%,var(--bg));border-radius:16px;padding:4px}
+.segment button{flex:1;font-size:13.5px;min-width:0;min-height:44px;padding:6px 7px;background:transparent;color:var(--muted);border-radius:12px}
+.segment button[aria-pressed=true]{color:var(--ink);background:var(--sheet);box-shadow:0 1px 5px #0f2a1914}
+.segment .icon{width:17px;height:17px}
+.workhead{margin-bottom:17px;padding:0 3px}
+.worktitle{font-size:clamp(19px,4.9vw,24px);letter-spacing:-.04em;justify-content:flex-start;gap:6px;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.clock{white-space:nowrap;color:var(--green);background:var(--pill);border-radius:16px;min-height:44px;font-size:16px;padding:6px 12px;font-weight:650}
+.clock .icon{width:17px}
+.track{display:flex;gap:5px;height:7px;margin:9px 0 0}
+.track>div{flex:1;border-radius:5px;background:var(--track);overflow:hidden}
+.track i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .34s cubic-bezier(.16,.76,.32,1)}
+.exercise{padding-top:calc(var(--pad) + 3px);display:flex;flex-direction:column;gap:17px}
+.exercise h2{margin:5px 0;font-size:clamp(21px,5.6vw,27px);letter-spacing:-.036em}
+.exercise .info{margin:-9px -8px 0 0;color:var(--muted)}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;color:var(--muted);margin:-8px 0 -12px;font-size:14px}
+.meta button{font-weight:560}
+.meta .icon{width:16px;height:16px}
+.hint{font-size:14px;line-height:1.55;border-radius:15px;background:var(--soft);padding:14px;white-space:pre-line}
+.sets{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+.sets button{border-radius:14px;font-size:16px;padding:6px 2px;min-height:48px;color:var(--muted);min-width:0}
+.sets .icon{width:16px;height:16px;stroke-width:2.5}
+.sets .hit{color:var(--green);background:var(--pill)}
+.sets [aria-pressed=true]{color:var(--green);background:var(--sheet);box-shadow:inset 0 0 0 2px var(--green)}
+.focus{display:grid;gap:12px;text-align:center;padding:5px 0}
+.adjust{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.adjust button{width:clamp(56px,16vw,76px);height:57px;background:var(--soft);border-radius:18px}
+.adjust .icon{width:23px;height:23px}
+.adjust .rep{color:var(--ink);width:auto;min-width:0;height:auto;font-size:clamp(48px,13vw,64px);letter-spacing:-.055em;font-weight:670;background:none;padding:0 3px;line-height:1.1}
+.focus .sub{font-size:14px}
+.matrix{width:100%;border-spacing:0;border-collapse:collapse;text-align:center;table-layout:fixed}
+.matrix th{font-size:12px;font-weight:540;color:var(--muted);padding:6px 0 9px}
+.matrix td{padding:5px 0;border-top:1px solid var(--line);font-size:15px}
+.matrix th:first-child{width:9%}.matrix th:nth-child(2){width:19%}.matrix th:last-child{width:48px}
+.matrix td .row{justify-content:center;gap:1px}
+.matrix td .flat{padding:0;min-width:40px}
+.matrix .editval{font-size:17px;min-width:42px}
+.complete{display:grid;justify-items:center;gap:12px;text-align:center;padding:18px 0}
+.complete .num{width:58px;height:58px;border-radius:50%;animation:pop .32s ease-out}
+.complete .icon{width:28px;height:28px}
+@keyframes pop{from{transform:scale(.8);opacity:.2}}
+.enter{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.45;transform:translateY(5px)}}
+.next{padding:0 5px}
+.next b{display:block;font-size:15px;margin-top:4px}
+.workside{gap:13px}
+.workside .panel{padding-block:14px}
+.workside h2{font-size:18px}
+.dock{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:0 10px calc(9px + var(--safe));pointer-events:none;background:linear-gradient(transparent,var(--bg) 88%)}
+.dock>*{max-width:570px;margin:auto;pointer-events:auto;background:var(--sheet);border:1px solid var(--line);border-radius:23px;box-shadow:0 8px 28px #102f2212,0 2px 6px #102f2208}
+nav{display:grid;grid-template-columns:repeat(4,1fr);padding:5px}
+nav button{display:flex;flex-direction:column;gap:4px;min-height:56px;font-size:12px;padding:5px 1px;color:var(--muted);background:none;border-radius:17px;font-weight:550}
+nav button[aria-current=page]{background:var(--pill);color:var(--green);font-weight:700}
+nav .icon{width:22px;height:22px}
+#timer{margin-bottom:7px;padding:10px 12px;position:relative;overflow:hidden}
+#timer button{padding:5px 10px}
+#timer .clocktext{font-size:24px;font-weight:710;letter-spacing:-.04em}
+#timer .track{height:4px;position:absolute;inset:auto 0 0;margin:0}
+#timer .timeropen{gap:8px;justify-content:flex-start;padding:0}
+#timer .timeropen .icon{color:var(--green)}
+#notice{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-10px);background:var(--ink);color:var(--sheet);border-radius:16px;padding:12px 18px;font-size:14px;opacity:0;pointer-events:none;z-index:8;transition:.18s;width:max-content;max-width:94%;text-align:center;box-shadow:0 10px 32px #0002}
+#notice.show{opacity:1;transform:translate(-50%,0)}
 
-    <!-- PWA и iOS Safari мета-теги для добавления на экран «Домой» -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Тренировки">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#124b38;color:#fff;border-radius:26px;padding:var(--pad);min-height:218px;display:grid;align-content:space-between;gap:22px}
+.hero>svg{position:absolute;height:100%;width:100%;inset:0;z-index:-1}
+.hero .tag{color:#c3e9cf}.hero h2{max-width:85%;font-size:clamp(25px,6.6vw,35px);margin:7px 0}
+.hero .small{color:#eefaf1}
+.hero button{justify-self:start;background:#f4ffef;color:#143d2b;padding:12px 18px;font-size:15px;min-height:49px;gap:12px}
+.week,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;align-items:center}
+.week button,.calendar button{min-width:0;background:transparent;padding:0;gap:7px;min-height:44px;flex-direction:column}
+.week span,.calendar span{display:inline-grid;place-items:center;min-height:32px;width:min(34px,100%);border-radius:11px}
+.week .mark,.calendar .mark{background:var(--green);color:var(--on)}
+.week .today,.calendar .today{box-shadow:inset 0 0 0 1.5px var(--green)}
+.week .mark.today,.calendar .mark.today{outline:2px solid var(--green);outline-offset:2px}
+.calendar .chosen{background:var(--pill);color:var(--green)}
+.calendar .mark.chosen{color:var(--on);background:var(--green);outline:2px solid var(--green);outline-offset:2px}
+.weightday{position:relative}.weightday:after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--green)}
+.stat{font-size:27px;font-weight:690;letter-spacing:-.043em}
+.stat small{font-weight:500;letter-spacing:0}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.stats strong{display:block;font-size:clamp(21px,5vw,27px);margin-bottom:4px}
+.stats .sub{font-size:13px}
+.chart{width:100%;height:auto;overflow:visible}
+.chart text{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:var(--muted)}
+.chart line{stroke:var(--line)}
+.empty{border-radius:16px;padding:18px;background:var(--soft);font-size:14px;line-height:1.55;color:var(--muted)}
+label,.field{display:grid;gap:6px;color:var(--ink);font-weight:580;font-size:14px;min-width:0}
+input,textarea,select{width:100%;min-width:0;min-height:46px;color:var(--ink);font-size:16px;font-weight:450;background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:10px 11px}
+select{text-overflow:ellipsis}
+textarea{resize:vertical;min-height:86px}
+input[type=checkbox]{appearance:none;flex:none;width:48px;min-height:28px;height:28px;background:var(--track);border-radius:20px;position:relative;padding:0;border:0;cursor:pointer}
+input[type=checkbox]:checked{background:var(--green)}
+input[type=checkbox]:before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:var(--sheet);border-radius:50%;box-shadow:0 1px 5px #0002;transition:transform .18s}
+input[type=checkbox]:checked:before{transform:translateX(20px)}
+label.item{cursor:pointer;font-size:15px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{flex:auto}
+.chips button[aria-pressed=true]{color:var(--on);background:var(--green)}
+dialog{background:var(--sheet);color:var(--ink);padding:0;width:min(94vw,494px);max-width:100%;max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#041a126b;backdrop-filter:blur(4px)}
+dialog[open]{animation:appear .18s ease-out}
+dialog .inner{padding:0 var(--pad) calc(var(--pad) + env(safe-area-inset-bottom,0px))}
+dialog header{position:sticky;top:0;background:var(--sheet);z-index:2;padding:12px var(--pad);margin-bottom:2px}
+dialog header button{margin-right:-8px}
+dialog header h2{font-size:22px}
+dialog:focus{outline:none}
+html:has(dialog[open]){overflow:hidden}
+details>summary{font-size:15px;min-height:44px;padding:12px 0;color:var(--green);font-weight:600}
+details .sub{margin-block:5px 12px}
+.detail{white-space:pre-line;overflow-wrap:anywhere}
+.bigtime{font-size:53px;font-weight:700;letter-spacing:-.055em}
+.error{color:var(--danger);font-size:14px}
+.error:empty{display:none}
+@media(min-width:850px){
+ main{--max:100%;padding:44px 30px calc(var(--dock) + 52px)}
+ .columns{grid-template-columns:1.34fr 1fr;gap:24px}
+ .head,.workhead{margin-bottom:24px}
+ .worktitle{font-size:29px}
+ .exercise{gap:22px}
+ .exercise h2{font-size:27px}
+ .hero{min-height:255px}
+ .stack{gap:18px}
+ .focus{gap:18px}
+ .workside{position:sticky;top:18px}
+ .workside .panel{padding-block:20px}
+ .segment button{font-size:15px}
+ .rowbtn{min-height:70px}
+}
+@media(max-width:500px){
+ dialog{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0}
+ .segment .icon{display:none}
+ .segment button{font-size:13px;padding:4px 2px}
+ .exercise{gap:14px}
+ .exercise .focus{gap:9px}
+ .exercise .meta{margin-top:-9px;margin-bottom:-9px}
+ .workside{gap:12px}
+ .workhead{margin-bottom:13px}
+ .columns,.stack{gap:13px}
+ .stack.compact{gap:7px}
+}
+@media(max-width:370px){
+ main{padding-inline:9px}
+ .panel{padding:14px}
+ .clock{font-size:14px;padding:6px 9px}
+ nav button{font-size:11px}
+ #timer{padding-inline:7px}
+ #timer button{padding:4px 7px;font-size:13px}
+ #timer .timeropen .icon{display:none}
+ .matrix .icon{width:17px}
+ .matrix td .flat{min-width:36px}
+ .matrix .editval{font-size:16px}
+ .stat{font-size:24px}
+ .hero h2{max-width:100%}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .dock{display:flex;align-items:end;justify-content:center;gap:8px}
+ .dock>*{margin:0;width:min(50%,440px)}
+ .dock nav{flex:1}
+ #timer{margin:0}
+ body:has(#timer:not([hidden])){--dock:82px}
+}
+@media(min-width:850px){
+ .dock{display:flex;align-items:end;justify-content:center;gap:14px}
+ .dock>*{margin:0}
+ .dock nav{flex:1}
+ .dock #timer{width:min(390px,44vw);margin:0}
+ body:has(#timer:not([hidden])){--dock:82px}
+ .workside{position:static}
+ .workhead .worktitle .icon:first-child{width:26px;height:26px;color:var(--green)}
+}
+@media(min-width:850px) and (max-height:850px){
+ main{padding-block-start:18px}
+ .workhead{margin-bottom:15px;gap:5px}
+ .workhead .track{margin-top:5px}
+ .exercise{gap:14px;padding-block:19px}
+ .exercise .meta{margin-block:-12px -10px}
+ .exercise .focus{gap:8px;padding:0}
+ .exercise .adjust .rep{font-size:52px}
+ .workside,.columns>.stack{gap:12px}
+ .workside .panel{padding-block:12px}
+ .workside .rowbtn{min-height:60px;padding-block:8px}
+ .next .rowbtn{min-height:48px;padding-block:3px}
+}
+@media(max-height:730px) and (max-width:849px){
+ main{padding-top:calc(7px + env(safe-area-inset-top,0px))}
+ .workhead{gap:3px;margin-bottom:9px}
+ .workhead .track{margin:4px 0}
+ .exercise{gap:10px;padding-block:14px}
+ .exercise .focus{gap:5px;padding:0}
+ .exercise .meta{margin-block:-10px -8px}
+ .sets button{min-height:44px}
+ .adjust button{height:46px}
+ .adjust .rep{font-size:44px}
+ .workhead+.columns>.stack{gap:9px}
+}
+@media(max-width:365px){
+ #timer .timeropen .icon{display:none}
+ .sets button,.matrix .editval{font-size:14px;gap:2px}
+ .sets .icon{width:12px;height:12px}
+ .matrix th:nth-child(2){width:17%}
+ .matrix th:last-child{width:44px}
+ .matrix .icon{width:16px}
+ .adjust button{width:49px}
+ .worktitle .icon:first-child{display:none}
+ button{padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-    <!-- Минималистичная иконка турника для рабочего стола iPhone (SVG) -->
-    <link rel="apple-touch-icon" id="ios-app-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23101216'/%3E%3Cpath d='M36 142V58a14 14 0 0 1 14-14h80a14 14 0 0 1 14 14v84' fill='none' stroke='%232563EB' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='26' y1='58' x2='154' y2='58' stroke='%23F3F4F6' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='88' r='11' fill='%2310B981'/%3E%3Cpath d='M68 62l12 36h20l12-36M82 98l-4 34M98 98l4 34' fill='none' stroke='%23F3F4F6' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23101216'/%3E%3Cline x1='26' y1='58' x2='154' y2='58' stroke='%2310B981' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M42 58v84M138 58v84' stroke='%23F3F4F6' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E">
-
-    <!-- Подключение Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Подключение шрифта Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Дизайн-токены в стиле Apple Health / Linear (без кислотных/неоновых эффектов) */
-        :root {
-            --bg-canvas: #F4F6F1;
-            --bg-card: #FFFFFF;
-            --bg-subtle: #E9EDE6;
-            --bg-pill: #F0F3EE;
-            --border-subtle: #E0E7DF;
-            --text-primary: #17241C;
-            --text-secondary: #647268;
-            --accent-blue: #287A58;
-            --accent-blue-hover: #206547;
-            --accent-blue-soft: rgba(40, 122, 88, 0.10);
-            --accent-emerald: #27865F;
-            --accent-emerald-soft: rgba(39, 134, 95, 0.12);
-            --card-shadow: 0 5px 18px rgba(35, 55, 39, 0.055), 0 1px 3px rgba(35, 55, 39, 0.035);
-            --dock-bg: rgba(255, 255, 255, 0.91);
-            --dock-border: rgba(220, 230, 219, 0.96);
-            --dock-shadow: 0 16px 42px -8px rgba(32, 60, 39, 0.22), 0 5px 14px -3px rgba(32, 60, 39, 0.08);
-        }
-
-        html.dark {
-            --bg-canvas: #111914;
-            --bg-card: #19211B;
-            --bg-subtle: #151D17;
-            --bg-pill: #222C24;
-            --border-subtle: #2A382D;
-            --text-primary: #F0F5EF;
-            --text-secondary: #A2B0A4;
-            --accent-blue: #70C293;
-            --accent-blue-hover: #88D4A7;
-            --accent-blue-soft: rgba(112, 194, 147, 0.16);
-            --accent-emerald: #70C293;
-            --accent-emerald-soft: rgba(112, 194, 147, 0.16);
-            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-            --dock-bg: rgba(25, 33, 27, 0.92);
-            --dock-border: rgba(69, 91, 72, 0.8);
-            --dock-shadow: 0 18px 42px -8px rgba(0, 0, 0, 0.58), 0 6px 18px -4px rgba(0, 0, 0, 0.34);
-        }
-
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
-            background-color: var(--bg-canvas);
-            color: var(--text-primary);
-            transition: background-color 0.22s ease, color 0.22s ease;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* Основной контейнер с безопасными отступами для выреза iPhone и нижнего парящего таймера */
-        .app-shell {
-            max-width: 640px;
-            margin: 0 auto;
-            padding-left: 16px;
-            padding-right: 16px;
-            padding-top: calc(16px + env(safe-area-inset-top, 0px));
-            padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px));
-        }
-
-        /* Карточки и поверхности */
-        .surface-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--card-shadow);
-            transition: background-color 0.22s ease, border-color 0.22s ease;
-        }
-
-        .segmented-container {
-            background-color: var(--bg-subtle);
-            border: 1px solid var(--border-subtle);
-            padding: 4px;
-            border-radius: 18px;
-        }
-
-        .text-primary { color: var(--text-primary); }
-        .text-secondary { color: var(--text-secondary); }
-
-        /* Тактильные кнопки подходов (минимум 44px по высоте, скругление 14px) */
-        .set-btn {
-            min-height: 44px;
-            border-radius: 14px;
-            transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-            touch-action: manipulation;
-        }
-
-        .set-btn:active {
-            transform: scale(0.96);
-        }
-
-        .set-btn-idle {
-            background-color: var(--bg-pill);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-        }
-
-        .set-btn-idle:hover {
-            border-color: #9CA3AF;
-        }
-
-        .set-btn-done {
-            background-color: var(--accent-emerald);
-            border: 1px solid var(--accent-emerald);
-            color: #FFFFFF;
-        }
-
-        /* Плавная аккордеон-анимация подсказок по технике */
-        .tip-accordion {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            transition: grid-template-rows 0.26s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.22s ease, margin-top 0.26s ease;
-            margin-top: 0;
-        }
-
-        .tip-accordion.open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-            margin-top: 12px;
-        }
-
-        .tip-accordion-inner {
-            overflow: hidden;
-        }
-
-        /* Парящий нижний док таймера отдыха */
-        .floating-timer-dock {
-            position: fixed;
-            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-            left: 16px;
-            right: 16px;
-            max-width: 560px;
-            margin: 0 auto;
-            border-radius: 24px;
-            background: var(--dock-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--dock-border);
-            box-shadow: var(--dock-shadow);
-            overflow: hidden;
-            z-index: 40;
-            transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-        }
-
-        /* Моноширинные цифры таймера без дрожания */
-        .timer-digits {
-            font-variant-numeric: tabular-nums;
-            font-feature-settings: "tnum";
-        }
-
-        /* Мягкая пульсация при завершении отдыха */
-        @keyframes dockFinishPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.015); }
-        }
-
-        .dock-finished {
-            animation: dockFinishPulse 0.55s ease-in-out 2;
-        }
-
-        .toast-safe-top {
-            top: calc(16px + env(safe-area-inset-top, 0px));
-        }
-
-        .tactile-btn {
-            transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.16s ease, opacity 0.16s ease;
-            touch-action: manipulation;
-        }
-
-        .tactile-btn:active { transform: scale(0.96); }
-
-        /* Обновлённая спортивная тема: мягкий шалфей, тёмный лес и чистые поверхности */
-        body {
-            background-image: radial-gradient(ellipse at 50% -12%, rgba(104, 160, 112, 0.10), transparent 42%);
-            letter-spacing: -0.01em;
-        }
-        html.dark body { background-image: radial-gradient(ellipse at 50% -12%, rgba(66, 128, 81, 0.17), transparent 44%); }
-        .app-shell { max-width: 680px; }
-        header h1 { font-size: clamp(1.8rem, 7vw, 2.25rem); letter-spacing: -0.055em; }
-        .surface-card { border-radius: 24px; box-shadow: var(--card-shadow); }
-        .segmented-container { border-radius: 20px; padding: 5px; box-shadow: inset 0 1px 1px rgba(24, 44, 26, 0.035); }
-        .segmented-container button { min-height: 54px; padding: 9px 10px; border-radius: 15px; }
-        #active-day-title { letter-spacing: -0.035em; }
-        #day-progress-bar { background: linear-gradient(90deg, #55A878, var(--accent-emerald)) !important; }
-        #exercises-list > article {
-            border-radius: 24px;
-            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-        }
-        #exercises-list > article:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(35, 55, 39, 0.08); }
-        html.dark #exercises-list > article:hover { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28); }
-        .set-btn-idle { background: linear-gradient(180deg, var(--bg-card), var(--bg-pill)); }
-        .set-btn-idle:hover { border-color: var(--accent-emerald); }
-        .set-btn-done { background: linear-gradient(135deg, #3A9A6A, #24764F); }
-        #btn-finish-workout {
-            min-height: 54px;
-            background: linear-gradient(135deg, #319667, #20754F) !important;
-            box-shadow: 0 8px 18px rgba(39, 134, 95, 0.22);
-            transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
-        }
-        #btn-finish-workout:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 11px 23px rgba(39, 134, 95, 0.27); }
-        .floating-timer-dock { border-radius: 26px; }
-        #timer-display { letter-spacing: -0.06em; }
-        #timer-minus, #timer-plus { width: 44px; height: 44px; border-radius: 15px; }
-        #timer-toggle { height: 44px; border-radius: 15px; }
-        #timer-reset, #btn-reset-day, #toggle-theme { width: 44px; height: 44px; }
-        .quick-rest-trigger { min-height: 38px; padding: 2px 4px; }
-        button:focus-visible { outline: 3px solid rgba(39, 134, 95, 0.55); outline-offset: 3px; }
-        @media (max-width: 420px) {
-            .app-shell { padding-left: 12px; padding-right: 12px; }
-            header { margin-bottom: 16px !important; }
-            .segmented-container button { padding-left: 7px; padding-right: 7px; }
-            .floating-timer-dock { left: 8px; right: 8px; border-radius: 22px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-        }
-    </style>
+</style>
 </head>
 <body>
-
-    <!-- Всплывающие уведомления (Toast) вместо alert() -->
-    <div id="toast-container" class="fixed toast-safe-top left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
-
-    <!-- Модальное окно подтверждения вместо confirm() -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-        <div class="surface-card rounded-[24px] max-w-sm w-full p-6 shadow-2xl">
-            <h3 id="modal-title" class="text-lg font-semibold text-primary mb-2">Подтвердите действие</h3>
-            <p id="modal-desc" class="text-sm text-secondary leading-relaxed mb-6">Вы уверены, что хотите сбросить отметки?</p>
-            <div class="flex justify-end gap-2.5">
-                <button id="modal-cancel" type="button"
-                    class="tactile-btn px-4 py-2.5 rounded-2xl text-sm font-medium text-secondary hover:opacity-80"
-                    style="background-color: var(--bg-pill);">
-                    Отмена
-                </button>
-                <button id="modal-confirm" type="button"
-                    class="tactile-btn px-4 py-2.5 rounded-2xl text-sm font-semibold text-white"
-                    style="background-color: var(--accent-blue);">
-                    Подтвердить
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Основной контейнер страницы -->
-    <div class="app-shell">
-
-        <!-- Шапка приложения -->
-        <header class="flex items-center justify-between gap-3 mb-5">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="inline-block w-2 h-2 rounded-full" style="background-color: var(--accent-emerald);"></span>
-                    <span class="text-xs font-medium tracking-wide text-secondary">Турник • 4 дня в неделю</span>
-                </div>
-                <h1 class="text-2xl font-bold tracking-tight text-primary mt-0.5">
-                    Тренировки
-                </h1>
-            </div>
-
-            <!-- Компактные переключатели в шапке: Авто-таймер, Сброс дня, Тема -->
-            <div class="flex items-center gap-2">
-                <!-- Переключатель автозапуска таймера -->
-                <button id="toggle-autostart" type="button" title="Автозапуск таймера отдыха при отметке подхода"
-                    class="tactile-btn flex items-center gap-1.5 px-3 h-10 rounded-2xl text-xs font-semibold border transition">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
-                    </svg>
-                    <span>Авто</span>
-                </button>
-
-                <!-- Кнопка сброса текущего дня -->
-                <button id="btn-reset-day" type="button" title="Сбросить подходы текущего дня"
-                    class="tactile-btn w-10 h-10 rounded-2xl surface-card flex items-center justify-center text-secondary hover:text-primary"
-                    aria-label="Сбросить текущий день">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                </button>
-
-                <!-- Переключатель светлой / тёмной темы -->
-                <button id="toggle-theme" type="button" title="Сменить тему оформления"
-                    class="tactile-btn w-10 h-10 rounded-2xl surface-card flex items-center justify-center text-secondary hover:text-primary"
-                    aria-label="Сменить тему">
-                    <svg id="theme-icon-dark" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                    </svg>
-                    <svg id="theme-icon-light" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- Сегментированные вкладки выбора дня (День 1 — День 4) -->
-        <nav aria-label="Выбор тренировочного дня" class="mb-4">
-            <div id="day-tabs" class="segmented-container grid grid-cols-4 gap-1">
-                <!-- Генерируется через JavaScript -->
-            </div>
-        </nav>
-
-        <!-- Карточка прогресса активного дня -->
-        <section class="surface-card rounded-[20px] p-4 sm:p-5 mb-4">
-            <div class="flex items-start justify-between gap-3 mb-3">
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h2 id="active-day-title" class="text-base sm:text-lg font-bold text-primary leading-snug"></h2>
-                        <span id="active-day-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                            style="background-color: var(--accent-emerald-soft); color: var(--accent-emerald);">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                            </svg>
-                            Готово
-                        </span>
-                    </div>
-                    <p id="active-day-subtitle" class="text-xs sm:text-sm text-secondary mt-1"></p>
-                </div>
-                <div class="text-right shrink-0">
-                    <span id="day-sets-counter" class="text-sm font-bold text-primary timer-digits block">0 / 0</span>
-                    <span id="day-percent" class="text-xs text-secondary timer-digits">0%</span>
-                </div>
-            </div>
-            <!-- Полоса дневного прогресса -->
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-pill);">
-                <div id="day-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent-emerald);"></div>
-            </div>
-        </section>
-
-        <!-- Список упражнений выбранного дня -->
-        <main id="exercises-list" class="space-y-3.5 mb-6">
-            <!-- Карточки упражнений генерируются через JavaScript -->
-        </main>
-
-        <!-- Кнопка фиксации завершённой тренировки -->
-        <section class="mb-6">
-            <button id="btn-finish-workout" type="button"
-                class="tactile-btn w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-[18px] font-semibold text-sm text-white shadow-xs"
-                style="background-color: var(--accent-emerald);">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                </svg>
-                Завершить и записать тренировку
-            </button>
-        </section>
-
-        <!-- История завершённых тренировок -->
-        <section class="surface-card rounded-[20px] p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    <h3 class="text-sm font-semibold text-primary">История тренировок</h3>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="btn-export-data" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-medium text-secondary hover:text-primary" style="background-color: var(--bg-pill);" aria-label="Скачать резервную копию">Экспорт</button>
-                    <button id="btn-import-data" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-medium text-secondary hover:text-primary" style="background-color: var(--bg-pill);" aria-label="Загрузить резервную копию">Импорт</button>
-                    <button id="btn-clear-history" type="button" class="text-xs text-secondary hover:text-primary transition hidden">Очистить</button>
-                </div>
-                <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" aria-label="Файл резервной копии">
-            </div>
-            <div id="history-list" class="space-y-2">
-                <!-- Записи истории генерируются через JS -->
-            </div>
-        </section>
-
-    </div>
-
-    <!-- Парящий док таймера отдыха (отстоит от низа и краёв экрана, со скруглением 24px) -->
-    <aside id="timer-dock" class="floating-timer-dock" aria-label="Таймер отдыха">
-        <!-- Тонкая полоса прогресса отдыха по верхнему краю карточки -->
-        <div class="w-full h-[3px]" style="background-color: var(--bg-pill);">
-            <div id="timer-progress-bar" class="h-full transition-all duration-300" style="width: 100%; background-color: var(--accent-blue);"></div>
-        </div>
-
-        <div class="px-4 pt-3 pb-3.5">
-            <!-- Верхняя строка: название упражнения / статус Wake Lock / тест звука -->
-            <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="wakelock-badge" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0"
-                        style="background-color: var(--accent-emerald-soft); color: var(--accent-emerald);">
-                        <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background-color: var(--accent-emerald);"></span>
-                        Экран активен
-                    </span>
-                    <span id="timer-label" class="text-xs font-medium text-secondary truncate">
-                        Отдых
-                    </span>
-                </div>
-
-                <!-- Компактная кнопка проверки звука на iPhone -->
-                <button id="btn-test-sound" type="button"
-                    class="tactile-btn inline-flex items-center justify-center w-7 h-7 rounded-full text-xs transition shrink-0"
-                    style="background-color: var(--bg-pill);"
-                    title="Проверить звук сигнала"
-                    aria-label="Проверить звук сигнала">
-                    🔊
-                </button>
-            </div>
-
-            <!-- Центральная строка: -15с | Циферблат | +15с и Старт / Сброс -->
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <button id="timer-minus" type="button" title="Уменьшить на 15 сек"
-                        class="tactile-btn w-9 h-9 rounded-xl text-xs font-semibold text-primary flex items-center justify-center"
-                        style="background-color: var(--bg-pill);">
-                        −15
-                    </button>
-
-                    <div id="timer-display" class="timer-digits text-[28px] sm:text-[32px] font-bold tracking-tight text-primary leading-none min-w-[84px] text-center">
-                        01:30
-                    </div>
-
-                    <button id="timer-plus" type="button" title="Добавить 15 сек"
-                        class="tactile-btn w-9 h-9 rounded-xl text-xs font-semibold text-primary flex items-center justify-center"
-                        style="background-color: var(--bg-pill);">
-                        +15
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button id="timer-toggle" type="button"
-                        class="tactile-btn px-4 sm:px-5 h-10 rounded-2xl text-sm font-semibold text-white flex items-center justify-center min-w-[96px]"
-                        style="background-color: var(--accent-blue);">
-                        <span id="timer-toggle-text">Старт</span>
-                    </button>
-
-                    <button id="timer-reset" type="button" title="Сбросить таймер"
-                        class="tactile-btn w-10 h-10 rounded-2xl flex items-center justify-center text-secondary hover:text-primary"
-                        style="background-color: var(--bg-pill);"
-                        aria-label="Сбросить таймер">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Нижняя строка: быстрые пресеты времени отдыха -->
-            <div class="grid grid-cols-4 gap-1.5 mt-2.5 pt-2.5 border-t" style="border-color: var(--border-subtle);">
-                <button type="button" data-preset="60" class="timer-preset tactile-btn py-1.5 rounded-xl text-xs font-medium text-secondary">60с</button>
-                <button type="button" data-preset="90" class="timer-preset tactile-btn py-1.5 rounded-xl text-xs font-medium text-secondary">90с</button>
-                <button type="button" data-preset="120" class="timer-preset tactile-btn py-1.5 rounded-xl text-xs font-medium text-secondary">120с</button>
-                <button type="button" data-preset="150" class="timer-preset tactile-btn py-1.5 rounded-xl text-xs font-medium text-secondary">150с</button>
-            </div>
-        </div>
-    </aside>
-
-    <script>
-        /**
-         * Программа тренировок на 4 дня (домашний турник + собственный вес, база 15+ подтягиваний)
-         */
-        const WORKOUT_PLAN = [
+<a class="skip" href="#app">К содержанию</a>
+<div id="warning" role="alert" hidden></div>
+<main id="app" tabindex="-1"></main>
+<div class="dock"><aside id="timer" aria-label="Таймер отдыха" hidden></aside><nav id="nav" aria-label="Разделы"></nav></div>
+<dialog id="modal" aria-labelledby="modal-heading"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<div class="sr" id="announce" role="status"></div>
+<input type="file" id="backup" accept=".json,application/json" hidden>
+<noscript>Для работы трекера включите JavaScript в браузере.</noscript>
+<script>
+'use strict';
+const WORKOUT_PLAN = [
             {
                 id: 'day1',
                 shortTitle: 'День 1',
@@ -671,921 +483,896 @@
             }
         ];
 
-        const STORAGE_KEY = 'calisthenics_tracker_v2';
-
-        /**
-         * Состояние приложения (сохраняется в localStorage)
-         */
-        let state = {
-            activeDayId: 'day1',
-            completedSets: {},
-            completedDays: {},
-            openTips: {},
-            history: [],
-            settings: {
-                darkMode: false,
-                autoStartTimer: true
-            }
-        };
-
-        /**
-         * Состояние таймера отдыха (расчёт по целевой временной метке endTime)
-         */
-        let timerState = {
-            duration: 90,
-            remaining: 90,
-            endTime: null,
-            isRunning: false,
-            intervalId: null,
-            label: 'Отдых'
-        };
-
-        /**
-         * Единый AudioContext для разблокировки звука в iOS Safari
-         */
-        let sharedAudioCtx = null;
-        let isAudioUnlocked = false;
-
-        /**
-         * Объект Screen Wake Lock API (удержание экрана активным)
-         */
-        let wakeLockSentinel = null;
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('calisthenics_tracker_v1');
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state = {
-                        ...state,
-                        ...parsed,
-                        settings: {
-                            ...state.settings,
-                            ...(parsed.settings || {})
-                        }
-                    };
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    state.settings.darkMode = true;
-                }
-            } catch (e) {
-                console.error('Ошибка чтения localStorage:', e);
-            }
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('Ошибка сохранения в localStorage:', e);
-            }
-        }
-
-        /**
-         * Разблокировка Web Audio API при первом касании экрана на iPhone
-         */
-        function unlockIosAudio() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-
-                if (!sharedAudioCtx) {
-                    sharedAudioCtx = new AudioCtx();
-                }
-
-                if (sharedAudioCtx.state === 'suspended') {
-                    sharedAudioCtx.resume();
-                }
-
-                if (!isAudioUnlocked) {
-                    const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
-                    const source = sharedAudioCtx.createBufferSource();
-                    source.buffer = buffer;
-                    source.connect(sharedAudioCtx.destination);
-                    if (source.start) {
-                        source.start(0);
-                    } else if (source.noteOn) {
-                        source.noteOn(0);
-                    }
-                    isAudioUnlocked = true;
-                }
-            } catch (e) {
-                console.warn('Ошибка разблокировки AudioContext:', e);
-            }
-        }
-
-        ['touchstart', 'click'].forEach(evt => {
-            document.addEventListener(evt, unlockIosAudio, { passive: true });
-        });
-
-        /**
-         * Мягкий двухтональный сигнал окончания отдыха (880Hz -> 1174.66Hz)
-         */
-        function playTimerChime() {
-            try {
-                unlockIosAudio();
-                if (!sharedAudioCtx) return;
-
-                if (sharedAudioCtx.state === 'suspended') {
-                    sharedAudioCtx.resume();
-                }
-
-                const playNote = (freq, startTime, duration) => {
-                    const osc = sharedAudioCtx.createOscillator();
-                    const gain = sharedAudioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, startTime);
-
-                    gain.gain.setValueAtTime(0.001, startTime);
-                    gain.gain.exponentialRampToValueAtTime(0.42, startTime + 0.025);
-                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-                    osc.connect(gain);
-                    gain.connect(sharedAudioCtx.destination);
-
-                    osc.start(startTime);
-                    osc.stop(startTime + duration + 0.02);
-                };
-
-                const now = sharedAudioCtx.currentTime;
-                playNote(880.00, now, 0.24);        // A5
-                playNote(1174.66, now + 0.22, 0.34); // D6
-
-                if (navigator.vibrate) {
-                    navigator.vibrate([120, 70, 120]);
-                }
-            } catch (e) {
-                console.warn('Ошибка воспроизведения звука:', e);
-            }
-        }
-
-        /**
-         * Управление Screen Wake Lock API (экран не гаснет во время обратного отсчёта)
-         */
-        function setWakeLockIndicator(active) {
-            const badge = document.getElementById('wakelock-badge');
-            if (!badge) return;
-            if (active) {
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-
-        async function requestWakeLock() {
-            if (!('wakeLock' in navigator)) return;
-            try {
-                if (wakeLockSentinel !== null) return;
-                wakeLockSentinel = await navigator.wakeLock.request('screen');
-                setWakeLockIndicator(true);
-                wakeLockSentinel.addEventListener('release', () => {
-                    wakeLockSentinel = null;
-                    setWakeLockIndicator(false);
-                });
-            } catch (e) {
-                setWakeLockIndicator(false);
-            }
-        }
-
-        async function releaseWakeLock() {
-            if (wakeLockSentinel !== null) {
-                try {
-                    await wakeLockSentinel.release();
-                } catch (e) {
-                    // Игнорируем ошибку при уже освобождённом замке
-                } finally {
-                    wakeLockSentinel = null;
-                    setWakeLockIndicator(false);
-                }
-            }
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                unlockIosAudio();
-                if (timerState.isRunning) {
-                    requestWakeLock();
-                    syncRunningTimer();
-                }
-            }
-        });
-
-        /**
-         * Всплывающее уведомление (Toast)
-         */
-        function showToast(message, accent = false) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 opacity-0 translate-y-[-8px] text-center border';
-
-            if (accent) {
-                toast.style.backgroundColor = 'var(--accent-emerald)';
-                toast.style.borderColor = 'var(--accent-emerald)';
-                toast.style.color = '#FFFFFF';
-            } else {
-                toast.style.backgroundColor = 'var(--bg-card)';
-                toast.style.borderColor = 'var(--border-subtle)';
-                toast.style.color = 'var(--text-primary)';
-            }
-
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('opacity-0', 'translate-y-[-8px]');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-[-8px]');
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
-        }
-
-        /**
-         * Модальное окно подтверждения
-         */
-        function showConfirmModal(title, desc, onConfirm) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-desc').textContent = desc;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            const close = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            };
-
-            document.getElementById('modal-cancel').onclick = close;
-            document.getElementById('modal-confirm').onclick = () => {
-                close();
-                onConfirm();
-            };
-        }
-
-        /**
-         * Применение темы и состояния переключателей
-         */
-        function applyThemeAndSettings() {
-            const html = document.documentElement;
-            const iconDark = document.getElementById('theme-icon-dark');
-            const iconLight = document.getElementById('theme-icon-light');
-
-            if (state.settings.darkMode) {
-                html.classList.add('dark');
-                iconLight.classList.remove('hidden');
-                iconDark.classList.add('hidden');
-            } else {
-                html.classList.remove('dark');
-                iconDark.classList.remove('hidden');
-                iconLight.classList.add('hidden');
-            }
-
-            const autoBtn = document.getElementById('toggle-autostart');
-            if (state.settings.autoStartTimer) {
-                autoBtn.style.backgroundColor = 'var(--accent-blue-soft)';
-                autoBtn.style.borderColor = 'rgba(37, 99, 235, 0.35)';
-                autoBtn.style.color = 'var(--accent-blue)';
-            } else {
-                autoBtn.style.backgroundColor = 'var(--bg-card)';
-                autoBtn.style.borderColor = 'var(--border-subtle)';
-                autoBtn.style.color = 'var(--text-secondary)';
-            }
-        }
-
-        /**
-         * Подсчёт прогресса подходов дня
-         */
-        function getDayStats(day) {
-            let totalSets = 0;
-            let doneSets = 0;
-
-            day.exercises.forEach(ex => {
-                totalSets += ex.sets;
-                const arr = state.completedSets[ex.id] || [];
-                for (let i = 0; i < ex.sets; i++) {
-                    if (arr[i]) doneSets++;
-                }
-            });
-
-            const percent = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
-            return { totalSets, doneSets, percent };
-        }
-
-        /**
-         * Отрисовка сегментированных вкладок 4-х дней
-         */
-        function renderDayTabs() {
-            const container = document.getElementById('day-tabs');
-            container.innerHTML = '';
-
-            WORKOUT_PLAN.forEach(day => {
-                const isActive = day.id === state.activeDayId;
-                const stats = getDayStats(day);
-                const isComplete = (stats.doneSets === stats.totalSets && stats.totalSets > 0) || !!state.completedDays[day.id];
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'tactile-btn text-left px-2.5 py-2 rounded-[14px] transition-all flex flex-col justify-between';
-
-                if (isActive) {
-                    btn.style.backgroundColor = 'var(--bg-card)';
-                    btn.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.08)';
-                } else {
-                    btn.style.backgroundColor = 'transparent';
-                }
-
-                btn.innerHTML = `
-                    <div class="flex items-center justify-between gap-1 w-full">
-                        <span class="text-xs font-bold ${isActive ? 'text-primary' : 'text-secondary'}">
-                            ${day.shortTitle}
-                        </span>
-                        ${isComplete ? `
-                            <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0"
-                                style="background-color: var(--accent-emerald-soft); color: var(--accent-emerald);">
-                                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                </svg>
-                            </span>
-                        ` : `
-                            <span class="text-[10px] font-medium text-secondary timer-digits">
-                                ${stats.doneSets}/${stats.totalSets}
-                            </span>
-                        `}
-                    </div>
-                    <span class="text-[11px] font-medium text-secondary truncate w-full mt-0.5">
-                        ${day.focus}
-                    </span>
-                `;
-
-                btn.addEventListener('click', () => {
-                    state.activeDayId = day.id;
-                    saveState();
-                    renderAll();
-                });
-
-                container.appendChild(btn);
-            });
-        }
-
-        /**
-         * Отрисовка карточки активного дня и упражнений
-         */
-        function renderActiveDay() {
-            const day = WORKOUT_PLAN.find(d => d.id === state.activeDayId) || WORKOUT_PLAN[0];
-            const stats = getDayStats(day);
-
-            document.getElementById('active-day-title').textContent = day.title;
-            document.getElementById('active-day-subtitle').textContent = day.subtitle;
-            document.getElementById('day-sets-counter').textContent = `${stats.doneSets} / ${stats.totalSets} подходов`;
-            document.getElementById('day-percent').textContent = `${stats.percent}% выполнено`;
-            document.getElementById('day-progress-bar').style.width = `${stats.percent}%`;
-
-            const badge = document.getElementById('active-day-badge');
-            if (stats.doneSets === stats.totalSets && stats.totalSets > 0) {
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-            const finishButton = document.getElementById('btn-finish-workout');
-            const alreadyRecorded = !!state.completedDays[day.id];
-            finishButton.disabled = alreadyRecorded;
-            finishButton.setAttribute('aria-disabled', String(alreadyRecorded));
-            finishButton.style.opacity = alreadyRecorded ? '0.65' : '1';
-            finishButton.innerHTML = alreadyRecorded
-                ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Тренировка уже записана'
-                : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Завершить и записать тренировку';
-
-            const listEl = document.getElementById('exercises-list');
-            listEl.innerHTML = '';
-
-            day.exercises.forEach((ex, index) => {
-                const exProgress = state.completedSets[ex.id] || Array(ex.sets).fill(false);
-                const exDoneCount = exProgress.filter(Boolean).length;
-                const isExFinished = exDoneCount === ex.sets;
-                const isTipOpen = !!state.openTips[ex.id];
-
-                const card = document.createElement('article');
-                card.className = 'surface-card rounded-[20px] p-4 sm:p-5';
-                if (isExFinished) {
-                    card.style.borderColor = 'rgba(16, 185, 129, 0.45)';
-                }
-
-                // Кнопки подходов (min-height: 44px, border-radius: 14px)
-                let setsHtml = '';
-                for (let i = 0; i < ex.sets; i++) {
-                    const checked = !!exProgress[i];
-                    setsHtml += `
-                        <button type="button"
-                            data-ex-id="${ex.id}"
-                            data-set-idx="${i}"
-                            data-rest="${ex.restSec}"
-                            data-ex-name="${ex.name}"
-                            class="set-btn flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold select-none ${checked ? 'set-btn-done' : 'set-btn-idle'}">
-                            ${checked ? `
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                </svg>
-                            ` : `
-                                <span class="w-3.5 h-3.5 rounded-full border border-current opacity-35 shrink-0"></span>
-                            `}
-                            <span>Подход ${i + 1}</span>
-                        </button>
-                    `;
-                }
-
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-xl text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 timer-digits"
-                                style="background-color: var(--bg-pill); color: var(--text-secondary);">
-                                ${index + 1}
-                            </span>
-                            <div>
-                                <h3 class="text-[15px] sm:text-base font-semibold text-primary leading-snug ${isExFinished ? 'opacity-65' : ''}">
-                                    ${ex.name}
-                                </h3>
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1.5 text-xs text-secondary">
-                                    <span class="inline-flex items-center gap-1 font-medium text-primary">
-                                        <svg class="w-3.5 h-3.5 text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/>
-                                        </svg>
-                                        ${ex.sets} × ${ex.reps}
-                                    </span>
-                                    <button type="button"
-                                        class="quick-rest-trigger inline-flex items-center gap-1 font-medium transition hover:opacity-80"
-                                        style="color: var(--accent-blue);"
-                                        title="Запустить таймер отдыха">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        Отдых: ${ex.restSec} сек
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Кнопка плавного раскрытия техники выполнения -->
-                        <button type="button"
-                            class="tip-toggle tactile-btn w-8 h-8 rounded-xl flex items-center justify-center text-secondary hover:text-primary shrink-0"
-                            style="background-color: ${isTipOpen ? 'var(--accent-blue-soft)' : 'var(--bg-pill)'}; color: ${isTipOpen ? 'var(--accent-blue)' : 'var(--text-secondary)'};"
-                            title="Техника выполнения"
-                            aria-expanded="${isTipOpen}">
-                            <svg class="w-4 h-4 transition-transform duration-200 ${isTipOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                            </svg>
-                        </button>
-                    </div>
-
-                    <!-- Плавный аккордеон подсказки по технике -->
-                    <div class="tip-accordion ${isTipOpen ? 'open' : ''}">
-                        <div class="tip-accordion-inner">
-                            <div class="p-3 rounded-2xl text-xs text-secondary leading-relaxed border"
-                                style="background-color: var(--bg-pill); border-color: var(--border-subtle);">
-                                <span class="font-semibold text-primary">Техника: </span>${ex.tip}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Сетка тактильных кнопок подходов -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5">
-                        ${setsHtml}
-                    </div>
-                `;
-
-                // Переключение аккордеона подсказки
-                const tipToggle = card.querySelector('.tip-toggle');
-                const tipAccordion = card.querySelector('.tip-accordion');
-                const chevron = tipToggle.querySelector('svg');
-                tipToggle.addEventListener('click', () => {
-                    const nextOpen = !state.openTips[ex.id];
-                    state.openTips[ex.id] = nextOpen;
-                    saveState();
-                    tipAccordion.classList.toggle('open', nextOpen);
-                    chevron.classList.toggle('rotate-180', nextOpen);
-                    tipToggle.setAttribute('aria-expanded', String(nextOpen));
-                    tipToggle.style.backgroundColor = nextOpen ? 'var(--accent-blue-soft)' : 'var(--bg-pill)';
-                    tipToggle.style.color = nextOpen ? 'var(--accent-blue)' : 'var(--text-secondary)';
-                });
-
-                // Быстрый запуск таймера по нажатию на «Отдых: N сек»
-                card.querySelector('.quick-rest-trigger').addEventListener('click', () => {
-                    unlockIosAudio();
-                    startRestTimer(ex.restSec, ex.name, true);
-                });
-
-                // Обработка нажатий на подходы
-                card.querySelectorAll('.set-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        unlockIosAudio();
-                        const exId = btn.dataset.exId;
-                        const setIdx = parseInt(btn.dataset.setIdx, 10);
-                        const restSec = parseInt(btn.dataset.rest, 10);
-                        const exName = btn.dataset.exName;
-
-                        if (!state.completedSets[exId]) {
-                            state.completedSets[exId] = Array(ex.sets).fill(false);
-                        }
-
-                        const wasChecked = state.completedSets[exId][setIdx];
-                        state.completedSets[exId][setIdx] = !wasChecked;
-                        saveState();
-                        renderDayTabs();
-                        renderActiveDay();
-
-                        if (!wasChecked) {
-                            startRestTimer(restSec, exName, state.settings.autoStartTimer);
-                        }
-                    });
-                });
-
-                listEl.appendChild(card);
-            });
-        }
-
-        /**
-         * Отрисовка журнала завершённых тренировок
-         */
-        function renderHistory() {
-            const listEl = document.getElementById('history-list');
-            const clearBtn = document.getElementById('btn-clear-history');
-            listEl.replaceChildren();
-
-            if (!state.history || state.history.length === 0) {
-                clearBtn.classList.add('hidden');
-                const empty = document.createElement('p');
-                empty.className = 'text-xs text-secondary py-1';
-                empty.textContent = 'Пока нет записей. После выполнения подходов нажмите «Завершить и записать тренировку».';
-                listEl.appendChild(empty);
-                return;
-            }
-
-            clearBtn.classList.remove('hidden');
-            state.history.slice(0, 12).forEach(item => {
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl text-xs';
-                row.style.backgroundColor = 'var(--bg-pill)';
-                const titleWrap = document.createElement('div');
-                titleWrap.className = 'flex items-center gap-2 min-w-0';
-                const dot = document.createElement('span');
-                dot.className = 'w-2 h-2 rounded-full shrink-0';
-                dot.style.backgroundColor = 'var(--accent-emerald)';
-                const title = document.createElement('span');
-                title.className = 'font-medium text-primary truncate';
-                title.textContent = String(item?.dayTitle || 'Тренировка');
-                titleWrap.append(dot, title);
-                const details = document.createElement('div');
-                details.className = 'flex items-center gap-3 shrink-0 text-secondary timer-digits';
-                const sets = document.createElement('span');
-                sets.textContent = String(item?.setsCount || '');
-                const date = document.createElement('span');
-                date.textContent = String(item?.dateStr || '');
-                details.append(sets, date);
-                row.append(titleWrap, details);
-                listEl.appendChild(row);
-            });
-        }
-
-        function exportBackup() {
-            const backup = { app: 'calisthenics-tracker', version: 1, exportedAt: new Date().toISOString(), state };
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `tracker-trenirovok-${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('Резервная копия скачана', true);
-        }
-
-        function importBackup(file) {
-            const reader = new FileReader();
-            reader.onload = () => {
-                try {
-                    const parsed = JSON.parse(String(reader.result || ''));
-                    const imported = parsed?.state || parsed;
-                    if (!imported || typeof imported !== 'object' || Array.isArray(imported) ||
-                        !Array.isArray(imported.history) || typeof imported.completedSets !== 'object' ||
-                        imported.completedSets === null || typeof imported.settings !== 'object' || imported.settings === null) {
-                        throw new Error('Некорректный формат резервной копии');
-                    }
-                    showConfirmModal('Восстановить резервную копию?', 'Текущие отметки и история будут заменены данными из файла.', () => {
-                        const validDay = WORKOUT_PLAN.some(day => day.id === imported.activeDayId);
-                        state = {
-                            activeDayId: validDay ? imported.activeDayId : WORKOUT_PLAN[0].id,
-                            completedSets: imported.completedSets,
-                            completedDays: imported.completedDays && typeof imported.completedDays === 'object' ? imported.completedDays : {},
-                            openTips: imported.openTips && typeof imported.openTips === 'object' ? imported.openTips : {},
-                            history: imported.history.slice(0, 500).filter(item => item && typeof item === 'object').map(item => ({ id: Number(item.id) || Date.now(), dayId: String(item.dayId || '').slice(0, 40), dayTitle: String(item.dayTitle || 'Тренировка').slice(0, 120), setsCount: String(item.setsCount || '').slice(0, 30), dateStr: String(item.dateStr || '').slice(0, 60) })),
-                            settings: { darkMode: !!imported.settings.darkMode, autoStartTimer: imported.settings.autoStartTimer !== false }
-                        };
-                        saveState();
-                        renderAll();
-                        showToast('Резервная копия восстановлена', true);
-                    });
-                } catch (error) {
-                    console.error('Ошибка импорта резервной копии:', error);
-                    showToast('Не удалось прочитать файл. Выберите резервную копию JSON.');
-                }
-            };
-            reader.onerror = () => showToast('Не удалось прочитать выбранный файл.');
-            reader.readAsText(file);
-        }
-
-        /**
-         * Форматирование времени (MM:SS)
-         */
-        function formatSeconds(sec) {
-            const clamped = Math.max(0, Math.ceil(sec));
-            const m = Math.floor(clamped / 60);
-            const s = clamped % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        }
-
-        /**
-         * Обновление UI парящего таймера отдыха
-         */
-        function updateTimerUI() {
-            document.getElementById('timer-display').textContent = formatSeconds(timerState.remaining);
-            document.getElementById('timer-label').textContent = timerState.label || 'Отдых';
-
-            const toggleBtn = document.getElementById('timer-toggle');
-            const toggleText = document.getElementById('timer-toggle-text');
-            const progressBar = document.getElementById('timer-progress-bar');
-
-            if (timerState.isRunning) {
-                toggleText.textContent = 'Пауза';
-                toggleBtn.style.backgroundColor = '#D97706'; // Спокойный янтарный для паузы
-                progressBar.style.backgroundColor = 'var(--accent-blue)';
-            } else {
-                toggleText.textContent = 'Старт';
-                toggleBtn.style.backgroundColor = 'var(--accent-blue)';
-                progressBar.style.backgroundColor = timerState.remaining === 0 ? 'var(--accent-emerald)' : 'var(--accent-blue)';
-            }
-
-            const pct = timerState.duration > 0
-                ? Math.min(100, Math.max(0, (timerState.remaining / timerState.duration) * 100))
-                : 0;
-            progressBar.style.width = `${pct}%`;
-
-            // Подсветка активного пресета
-            document.querySelectorAll('.timer-preset').forEach(btn => {
-                const presetVal = parseInt(btn.dataset.preset, 10);
-                if (presetVal === timerState.duration) {
-                    btn.style.backgroundColor = 'var(--accent-blue-soft)';
-                    btn.style.color = 'var(--accent-blue)';
-                    btn.style.fontWeight = '600';
-                } else {
-                    btn.style.backgroundColor = 'var(--bg-pill)';
-                    btn.style.color = 'var(--text-secondary)';
-                    btn.style.fontWeight = '500';
-                }
-            });
-        }
-
-        function stopTimerInterval() {
-            if (timerState.intervalId) {
-                clearInterval(timerState.intervalId);
-                timerState.intervalId = null;
-            }
-            timerState.isRunning = false;
-            timerState.endTime = null;
-            releaseWakeLock();
-        }
-
-        function handleTimerCompleted() {
-            timerState.remaining = 0;
-            stopTimerInterval();
-            updateTimerUI();
-            playTimerChime();
-
-            const dock = document.getElementById('timer-dock');
-            dock.classList.remove('dock-finished');
-            void dock.offsetWidth;
-            dock.classList.add('dock-finished');
-            showToast('Отдых завершён — пора к подходу!', true);
-        }
-
-        function syncRunningTimer() {
-            if (!timerState.isRunning || !timerState.endTime) return;
-            const left = (timerState.endTime - Date.now()) / 1000;
-            if (left <= 0) {
-                handleTimerCompleted();
-            } else {
-                timerState.remaining = Math.ceil(left);
-                updateTimerUI();
-            }
-        }
-
-        function startRestTimer(seconds, label = 'Отдых', autoRun = true) {
-            stopTimerInterval();
-            timerState.duration = seconds;
-            timerState.remaining = seconds;
-            timerState.label = label.split('(')[0].trim();
-
-            const dock = document.getElementById('timer-dock');
-            dock.classList.remove('dock-finished');
-
-            if (autoRun) {
-                resumeTimer();
-            } else {
-                updateTimerUI();
-            }
-        }
-
-        function resumeTimer() {
-            if (timerState.isRunning) return;
-            unlockIosAudio();
-
-            if (timerState.remaining <= 0) {
-                timerState.remaining = timerState.duration;
-            }
-
-            timerState.isRunning = true;
-            timerState.endTime = Date.now() + timerState.remaining * 1000;
-            requestWakeLock();
-            updateTimerUI();
-
-            timerState.intervalId = setInterval(syncRunningTimer, 250);
-        }
-
-        function renderAll() {
-            applyThemeAndSettings();
-            renderDayTabs();
-            renderActiveDay();
-            renderHistory();
-            updateTimerUI();
-        }
-
-        /**
-         * Привязка событий интерфейса
-         */
-        function bindEvents() {
-            // Смена светлой / тёмной темы
-            document.getElementById('toggle-theme').addEventListener('click', () => {
-                state.settings.darkMode = !state.settings.darkMode;
-                saveState();
-                applyThemeAndSettings();
-            });
-
-            // Авто-таймер при отметке подхода
-            document.getElementById('toggle-autostart').addEventListener('click', () => {
-                state.settings.autoStartTimer = !state.settings.autoStartTimer;
-                saveState();
-                applyThemeAndSettings();
-                showToast(state.settings.autoStartTimer
-                    ? 'Автозапуск таймера включён'
-                    : 'Автозапуск таймера выключен');
-            });
-
-            // Проверка звука на iPhone
-            document.getElementById('btn-test-sound').addEventListener('click', () => {
-                unlockIosAudio();
-                playTimerChime();
-                showToast('Сигнал отправлен (проверьте переключатель звука на iPhone)');
-            });
-
-            // Старт / Пауза таймера
-            document.getElementById('timer-toggle').addEventListener('click', () => {
-                unlockIosAudio();
-                if (timerState.isRunning) {
-                    syncRunningTimer();
-                    stopTimerInterval();
-                    updateTimerUI();
-                } else {
-                    resumeTimer();
-                }
-            });
-
-            // Сброс таймера
-            document.getElementById('timer-reset').addEventListener('click', () => {
-                stopTimerInterval();
-                timerState.remaining = timerState.duration;
-                updateTimerUI();
-            });
-
-            // −15с и +15с
-            document.getElementById('timer-minus').addEventListener('click', () => {
-                unlockIosAudio();
-                timerState.remaining = Math.max(5, timerState.remaining - 15);
-                if (timerState.isRunning) {
-                    timerState.endTime = Date.now() + timerState.remaining * 1000;
-                }
-                if (timerState.remaining > timerState.duration) {
-                    timerState.duration = timerState.remaining;
-                }
-                updateTimerUI();
-            });
-
-            document.getElementById('timer-plus').addEventListener('click', () => {
-                unlockIosAudio();
-                timerState.remaining += 15;
-                if (timerState.isRunning) {
-                    timerState.endTime = Date.now() + timerState.remaining * 1000;
-                }
-                if (timerState.remaining > timerState.duration) {
-                    timerState.duration = timerState.remaining;
-                }
-                updateTimerUI();
-            });
-
-            // Пресеты (60с, 90с, 120с, 150с)
-            document.querySelectorAll('.timer-preset').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    unlockIosAudio();
-                    const sec = parseInt(btn.dataset.preset, 10);
-                    startRestTimer(sec, `Отдых (${sec} сек)`, true);
-                });
-            });
-
-            // Завершить и записать тренировку
-            document.getElementById('btn-finish-workout').addEventListener('click', () => {
-                const day = WORKOUT_PLAN.find(d => d.id === state.activeDayId) || WORKOUT_PLAN[0];
-                const stats = getDayStats(day);
-
-                if (state.completedDays[day.id]) {
-                    showToast('Эта тренировка уже записана. Сбросьте день, чтобы начать новый круг.');
-                    return;
-                }
-                if (stats.doneSets === 0) {
-                    showToast('Отметьте хотя бы один подход перед завершением.');
-                    return;
-                }
-
-                const now = new Date();
-                const dateStr = now.toLocaleDateString('ru-RU', {
-                    day: '2-digit',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-
-                state.completedDays[day.id] = true;
-                state.history.unshift({
-                    id: Date.now(),
-                    dayId: day.id,
-                    dayTitle: `${day.shortTitle}: ${day.focus}`,
-                    dateStr,
-                    setsCount: `${stats.doneSets}/${stats.totalSets}`
-                });
-
-                saveState();
-                renderDayTabs();
-                renderActiveDay();
-                renderHistory();
-                showToast(`Тренировка «${day.shortTitle}» записана в историю!`, true);
-            });
-
-            // Сбросить подходы текущего дня
-            document.getElementById('btn-reset-day').addEventListener('click', () => {
-                const day = WORKOUT_PLAN.find(d => d.id === state.activeDayId) || WORKOUT_PLAN[0];
-                showConfirmModal(
-                    `Сбросить ${day.shortTitle}?`,
-                    'Все отметки подходов для этого дня будут очищены, чтобы начать новый тренировочный круг.',
-                    () => {
-                        day.exercises.forEach(ex => {
-                            delete state.completedSets[ex.id];
-                        });
-                        delete state.completedDays[day.id];
-                        saveState();
-                        renderDayTabs();
-                        renderActiveDay();
-                        showToast(`Отметки для «${day.shortTitle}» сброшены`);
-                    }
-                );
-            });
-
-            document.getElementById('btn-export-data').addEventListener('click', exportBackup);
-            const backupInput = document.getElementById('backup-file-input');
-            document.getElementById('btn-import-data').addEventListener('click', () => backupInput.click());
-            backupInput.addEventListener('change', () => {
-                const file = backupInput.files?.[0];
-                if (file) importBackup(file);
-                backupInput.value = '';
-            });
-
-            // Очистить историю тренировок
-            document.getElementById('btn-clear-history').addEventListener('click', () => {
-                showConfirmModal(
-                    'Очистить историю?',
-                    'Все записи о завершённых тренировках будут удалены.',
-                    () => {
-                        state.history = [];
-                        saveState();
-                        renderHistory();
-                        showToast('История тренировок очищена');
-                    }
-                );
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            bindEvents();
-            renderAll();
-        });
-    </script>
+const KEY='calisthenics_tracker_v3', LEGACY=['calisthenics_tracker_v2','calisthenics_tracker_v1'];
+const $=id=>document.getElementById(id);
+const app=$('app'),modal=$('modal'),timer=$('timer');
+const esc=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[x]);
+const uid=()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,11);
+const pad=x=>String(x).padStart(2,'0');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const copy=a=>typeof structuredClone==='function'?structuredClone(a):JSON.parse(JSON.stringify(a));
+const fmt=n=>[...(n>=3600?[Math.floor(n/3600)]:[]),Math.floor(n/60)%60,n%60].map(pad).join(':');
+const words=(n,a,b,c)=>n+' '+(n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c);
+const reps=(n,u)=>u==='sec'?n+' с':u==='leg'?n+' на ногу':words(n,'повтор','повтора','повторов');
+const setText=n=>words(n,'подход','подхода','подходов');
+const units={rep:'Повторения',leg:'На каждую ногу',sec:'Секунды'};
+const feelings=['Тяжело','Ниже среднего','Нормально','Хорошо','Отлично'];
+const localDay=(t=new Date())=>{const d=new Date(t);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')};
+const atNoon=key=>new Date(key+'T12:00:00');
+const plusDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const labelDate=(x,options={day:'numeric',month:'short'})=>(typeof x==='string'?atNoon(x):new Date(x)).toLocaleDateString('ru-RU',options);
+const dayName=key=>key===localDay()?'Сегодня':labelDate(key,{day:'numeric',month:'long',year:'numeric'});
+const shortNames=[
+ ['Подтягивания лучника','Отжимания «щучкой»','Подтягивания обратным хватом','Узкие отжимания'],
+ ['Болгарские сплит-приседания','Подъём ног к перекладине','Выпады назад с паузой','Мостик на одной ноге','«Дворники» в висе'],
+ ['Высокие подтягивания','Взрывные отжимания','Австралийские подтягивания','Псевдопланш-отжимания'],
+ ['Приседания «пистолетик»','Колени к груди с поворотом','Приседания с выпрыгиванием','Подъёмы на носок','RKC-планка']
+];
+const original=WORKOUT_PLAN.map((day,i)=>({
+ id:day.id,title:['Верх · Сила','Низ и кор','Верх · Объём','Низ · Статика'][i],sub:day.subtitle,
+ items:day.exercises.map((x,j)=>{
+   const [lo,hi=lo]=x.reps.match(/\d+/g).map(Number);
+   return {id:x.id,name:shortNames[i][j],sets:x.sets,lo,hi,unit:x.reps.includes('сек')?'sec':x.reps.includes('ногу')?'leg':'rep',
+    wait:x.restSec,tip:x.name+'.\n'+x.tip};
+ })
+}));
+const prefs={theme:'system',view:'focus',advance:true,auto:true,sound:true,vibrate:true,wake:true,compare:true,goal:4};
+const emptyData=()=>({version:3,day:0,program:copy(original),sessions:{},history:[],weight:[],prefs:{...prefs},timer:null});
+const total=p=>sum(p.items.map(x=>x.sets));
+const count=s=>s?s.values.flat().filter(Boolean).length:0;
+const elapsed=s=>s?Math.floor((s.ms+(s.since?Math.max(0,Date.now()-s.since):0))/1000):0;
+const previous=(x,history)=>{for(const h of history){const entry=h.items.find(a=>a.id===x.id&&a.unit===x.unit&&a.values.some(v=>v>0));if(entry)return entry.values}return []};
+function newSession(p,history){
+ const zeros=p.items.map(x=>Array(x.sets).fill(0));
+ return {values:zeros,draft:p.items.map(x=>{const prev=previous(x,history);return Array.from({length:x.sets},(_,j)=>prev[j]>0?prev[j]:x.lo)}),
+  idx:0,pos:0,ms:0,since:0,started:false,note:'',feeling:0,effort:0,last:null};
+}
+function ensure(ok){if(!ok)throw new Error('В файле есть данные неподходящего формата.')}
+const int=(x,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
+const string=(s,len=1000)=>typeof s==='string'&&s.length<=len;
+const validId=s=>string(s,90)&&/^[a-zA-Z0-9_-]+$/.test(s);
+const validDay=s=>string(s,10)&&/^\d{4}-\d\d-\d\d$/.test(s)&&localDay(atNoon(s))===s;
+const validList=(a,f)=>Array.isArray(a)&&a.every(f);
+const validValues=a=>validList(a,n=>int(n,-1,9999));
+const validUnit=u=>['rep','leg','sec'].includes(u);
+const validWeight=w=>Number.isFinite(w)&&w>=1&&w<=650;
+function validate(d){
+ ensure(d&&d.version===3&&int(d.day,0,3)&&d.program?.length===4&&Array.isArray(d.program)&&d.sessions&&typeof d.sessions==='object'&&!Array.isArray(d.sessions));
+ const ids=new Set();
+ d.program.forEach((p,i)=>{
+   ensure(p.id===original[i].id&&string(p.title,60)&&p.title.trim()&&string(p.sub,250)&&Array.isArray(p.items)&&int(p.items.length,1,30));
+   for(const x of p.items){
+     ensure(validId(x.id)&&!ids.has(x.id)&&string(x.name,100)&&x.name.trim()&&string(x.tip,1500)&&validUnit(x.unit)&&int(x.sets,1,20)&&int(x.lo,1,9999)&&int(x.hi,x.lo,9999)&&int(x.wait,0,3600));
+     ids.add(x.id);
+   }
+   const s=d.sessions[p.id];if(s===undefined)return;
+   ensure(s&&int(s.idx,0,p.items.length-1)&&int(s.pos,0,p.items[s.idx].sets-1)&&int(s.ms)&&int(s.since)&&typeof s.started==='boolean'&&(!s.since||i===d.day)&&string(s.note,2000)&&int(s.feeling,0,5)&&int(s.effort,0,10));
+   for(const field of ['values','draft']){
+     ensure(Array.isArray(s[field])&&s[field].length===p.items.length);
+     s[field].forEach((a,j)=>ensure(validValues(a)&&a.length===p.items[j].sets&&(field==='values'||a.every(n=>n>0))));
+   }
+   ensure(s.last===null||(Array.isArray(s.last)&&int(s.last[0],0,p.items.length-1)&&int(s.last[1],0,p.items[s.last[0]].sets-1)));
+ });
+ ensure(Object.keys(d.sessions).every(id=>original.some(p=>p.id===id)));
+ ensure(d.prefs&&['light','dark','system'].includes(d.prefs.theme)&&['focus','table'].includes(d.prefs.view)&&int(d.prefs.goal,1,7));
+ for(const k of Object.keys(prefs))if(typeof prefs[k]==='boolean')ensure(typeof d.prefs[k]==='boolean');
+ ensure(validList(d.weight,w=>w&&validDay(w.date)&&validWeight(w.value))&&new Set(d.weight.map(w=>w.date)).size===d.weight.length);
+ ensure(Array.isArray(d.history));
+ const seen=new Set();
+ for(const h of d.history){
+   ensure(h&&validId(h.key)&&!seen.has(h.key)&&int(h.at,0,8640000000000000)&&validDay(h.date)&&string(h.title,140)&&int(h.day,0,3)&&int(h.total,1,10000)&&int(h.done,0,h.total)&&int(h.seconds)&&string(h.note,2000)&&int(h.feeling,0,5)&&int(h.effort,0,10));
+   ensure(validList(h.items,x=>x&&validId(x.id)&&string(x.name,100)&&validUnit(x.unit)&&validValues(x.values)));
+   if(h.items.length)ensure(sum(h.items.map(x=>x.values.length))===h.total&&sum(h.items.map(x=>x.values.filter(Boolean).length))===h.done);
+   seen.add(h.key);
+ }
+ const t=d.timer;
+ if(t!==null)ensure(t&&int(t.full,1,86400)&&int(t.left,0,t.full)&&int(t.end)&&string(t.label,150)&&int(t.day,0,3));
+ d.history.sort((a,b)=>b.at-a.at);d.weight.sort((a,b)=>b.date.localeCompare(a.date));
+ return d;
+}
+function migrate(old){
+ ensure(old&&old.settings&&old.completedSets&&typeof old.completedSets==='object'&&!Array.isArray(old.completedSets)&&Array.isArray(old.history));
+ const d=emptyData();
+ d.day=Math.max(0,original.findIndex(p=>p.id===old.activeDayId));
+ d.prefs.theme=old.settings.darkMode?'dark':'light';d.prefs.auto=old.settings.autoStartTimer!==false;
+ d.history=old.history.map(r=>{
+   const match=String(r?.setsCount).match(/^(\d+)\s*\/\s*(\d+)$/);
+   const at=Number(r?.id);
+   ensure(match&&int(at,1,8640000000000000)&&string(r.dayTitle,140));
+   return {key:uid(),at,date:localDay(at),day:Math.max(0,original.findIndex(p=>p.id===r.dayId)),title:r.dayTitle,done:+match[1],total:+match[2],seconds:0,items:[],note:'',feeling:0,effort:0};
+ });
+ d.program.forEach((p,i)=>{
+   const s=newSession(p,[]);
+   p.items.forEach((x,j)=>{
+     const vals=old.completedSets[x.id]??[];
+     ensure(validList(vals,t=>typeof t==='boolean')&&vals.length<=x.sets);
+     vals.forEach((b,k)=>s.values[j][k]=b?-1:0);
+   });
+   const recorded=old.completedDays?.[p.id]&&d.history.find(h=>h.day===i);
+   if(count(s)&&recorded&&recorded.done===count(s)&&recorded.total===total(p)){
+     recorded.items=p.items.map((x,j)=>({id:x.id,name:x.name,unit:x.unit,values:s.values[j].slice()}));
+   }else if(count(s)){
+     s.idx=Math.max(0,s.values.findIndex(a=>a.includes(0)));s.pos=Math.max(0,s.values[s.idx].indexOf(0));d.sessions[p.id]=s;
+   }
+ });
+ return validate(d);
+}
+function decode(raw){
+ const data=JSON.parse(raw);
+ if(data?.app!==undefined)ensure(data.app==='calisthenics-tracker'&&[1,3].includes(data.version));
+ const src=data?.state??data;
+ return src?.version===3?validate(src):migrate(src);
+}
+let blocked=false,revision=null;
+function warn(msg){$('warning').hidden=!msg;$('warning').textContent=msg}
+function loadData(){
+ try{
+  revision=localStorage.getItem(KEY);
+  if(revision!==null)return decode(revision);
+  for(const key of LEGACY){const raw=localStorage.getItem(key);if(raw)return migrate(JSON.parse(raw))}
+ }catch{blocked=true;warn('Не удалось открыть хранилище. Старые данные не заменены. Сохраните изменения в файл и восстановите копию через настройки.')}
+ return emptyData();
+}
+let db=loadData();
+const plan=()=>db.program[db.day],session=()=>db.sessions[plan().id];
+function persist(next=db,replace=false){
+ if(blocked&&!replace)return false;
+ try{
+  if(!replace&&localStorage.getItem(KEY)!==revision){blocked=true;warn('Трекер изменён в другой вкладке. Сохраните копию текущих данных и обновите страницу.');return false}
+  const raw=JSON.stringify(next);
+  localStorage.setItem(KEY,raw);revision=raw;blocked=false;warn('');return true;
+ }catch{warn('Браузер не сохранил изменения. Выгрузите резервную копию в настройках до закрытия страницы.');return false}
+}
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==revision){blocked=true;warn('Данные изменились в другой вкладке. Обновите страницу для продолжения.')}});
+
+
+const paths={
+ dumb:'M4 7v10M7 5v14M17 5v14M20 7v10M2 12h2m3 0h10m3 0h2',
+ home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z',
+ stats:'M4 20v-6m6 6V9m6 11V4m5 16v-9',
+ settings:'M3 6h3m5 0h10M3 18h10m5 0h3M3 12h8m5 0h5M11 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M16 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M18 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+ down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',right:'m9 6 6 6-6 6',left:'m15 6-6 6 6 6',
+ arrow:'M4 12h16m-7-7 7 7-7 7',close:'M6 6l12 12M6 18 18 6',
+ check:'m4 12 5 5L20 6',plus:'M4 12h16M12 4v16',minus:'M4 12h16',
+ play:'M7 4v16l13-8Z',pause:'M8 5v14m8-14v14',undo:'m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12',
+ time:'M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0M10 2h4M12 14l3-4m3-2 2-2',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.5',
+ focus:'M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',
+ calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h1m5 0h1',
+ note:'M15 5H4v16h16V11M8 17l1-4L19 3l3 3-10 10Z',
+ medal:'M19 15a7 7 0 1 1-14 0 7 7 0 0 1 14 0M8 9 4 2h5l3 6 3-6h5l-4 7m-6 6 1.5 1.5L15 13',
+ weight:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 9q5-4 10 0m-5 3 2-3',
+ trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',
+ save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ upload:'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',
+ sound:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q6 6 0 12',
+ reset:'M4 5v6h6M4 11a8 8 0 1 1 1 6',more:'M5 12h.2M12 12h.2M19 12h.2'
+};
+const I=key=>`<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+const B=(act,html,cls='',attrs='')=>`<button type="button" class="${cls}" data-a="${act}" ${attrs}>${html}</button>`;
+const aria=label=>`aria-label="${esc(label)}"`;
+const ic=(act,key,label,cls='flat',attrs='')=>B(act,I(key),'ic '+cls,aria(label)+' title="'+esc(label)+'" '+attrs);
+const chosen=b=>'aria-pressed="'+!!b+'"';
+const seg=(act,names,current,label)=>`<div class="segment" role="group" ${aria(label)}>${Object.entries(names).map(([v,n])=>B(act+':'+v,n,'',chosen(current===v))).join('')}</div>`;
+const title=(name,sub='',extra='')=>`<header class="head split"><div>${sub?`<div class="tag">${esc(sub)}</div>`:''}<h1>${esc(name)}</h1></div>${extra}</header>`;
+const options=(a,v)=>a.map(([id,text])=>`<option value="${esc(id)}" ${id===v?'selected':''}>${esc(text)}</option>`).join('');
+const empty=text=>`<p class="empty">${text}</p>`;
+const numberField=(name,label,value,lo,hi,step=1)=>`<label>${label}<input required type="number" inputmode="${step===1?'numeric':'decimal'}" name="${name}" min="${lo}" max="${hi}" step="${step}" value="${value}"></label>`;
+const navs=[['home','Сегодня','home'],['work','Тренировка','dumb'],['progress','Прогресс','stats'],['settings','Настройки','settings']];
+let view='work',preview,noticeId,dialogAction,openHint=false;
+let month=localDay().slice(0,7),selectedDate=localDay(),period='month',metric='sets',chartEx='',pageSize=12;
+let editorDay=0;
+const scheme=matchMedia('(prefers-color-scheme: dark)');
+function theme(){
+ const mode=db.prefs.theme==='system'?(scheme.matches?'dark':'light'):db.prefs.theme;
+ document.documentElement.dataset.mode=mode;
+ document.querySelector('meta[name=theme-color]').content=mode==='dark'?'#101914':'#f2f5ef';
+}
+scheme.addEventListener?.('change',theme);
+function toast(text){
+ const area=$('notice');area.textContent=text;area.classList.add('show');
+ clearTimeout(noticeId);noticeId=setTimeout(()=>area.classList.remove('show'),2700);
+}
+function show(heading,html,action=null,ok='Сохранить',cls='primary'){
+ dialogAction=action;
+ modal.innerHTML=`<header class="split"><h2 id="modal-heading">${esc(heading)}</h2>${ic('close','close','Закрыть')}</header>
+ <form class="inner stack"><div class="stack">${html}</div><p role="alert" class="error" id="err"></p>${action?`<button type="submit" class="large wide ${cls}">${ok}</button>`:''}</form>`;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;updateClocks();
+}
+function closeModal(){if(modal.open)modal.close();dialogAction=null}
+function ask(heading,text,ok,action,danger=false){
+ show(heading,`<p class="sub">${esc(text)}</p>${B('close','Отмена','wide')}`,()=>{closeModal();action()},ok,danger?'danger':'primary');
+}
+modal.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(dialogAction)dialogAction(Object.fromEntries(new FormData(e.target)));
+});
+function render(animate=false){
+ theme();
+ const focus=document.activeElement?.dataset?.a;
+ const previousWidths=Array.from(app.querySelectorAll('.workhead .track i'),e=>e.style.width);
+ $('nav').innerHTML=navs.map(([k,label,icon])=>B('nav:'+k,I(icon)+label,'',view===k?'aria-current="page"':'')).join('');
+ app.innerHTML=({home:homePage,work:workPage,progress:progressPage,settings:settingsPage})[view]();
+ if(previousWidths.length&&app.dataset.day===String(db.day)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   app.querySelectorAll('.workhead .track i').forEach((el,i)=>{
+     const width=el.style.width;
+     if(previousWidths[i]&&previousWidths[i]!==width)el.animate?.([{width:previousWidths[i]},{width}],{duration:320,easing:'ease-out'});
+   });
+ }
+ app.dataset.day=db.day;
+ if(animate){app.classList.remove('enter');void app.offsetHeight;app.classList.add('enter')}
+ drawTimer();
+ if(focus&&!modal.open){const node=Array.from(document.querySelectorAll('[data-a]')).find(el=>el.dataset.a===focus);if(node)node.focus({preventScroll:true})}
+}
+function go(name){view=name;closeModal();openHint=false;render(true);window.scrollTo(0,0)}
+function commit(animate=false){persist();render(animate)}
+function setThemePref(key,value){db.prefs[key]=value;commit();syncLock()}
+function target(x){return x.sets+' × '+(x.lo===x.hi?x.lo:x.lo+'–'+x.hi)+' '+({rep:'повт.',sec:'с',leg:'на ногу'})[x.unit]}
+function value(n){return n===-1?'✓':n||'—'}
+function infoRow(act,icon,name,sub='',suffix=''){
+ return B(act,`<span class="num">${I(icon)}</span><span class="grow"><b>${esc(name)}</b>${sub?`<span class="sub">${esc(sub)}</span>`:''}</span>${suffix||I('right')}`,'rowbtn');
+}
+
+
+let audio=null,lock=null,requesting=false;
+function unlock(){
+ if(!db.prefs.sound)return;
+ try{
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(Context&&!audio)audio=new Context();
+  if(audio?.state==='suspended')audio.resume().catch(()=>{});
+ }catch{}
+}
+function chime(){
+ if(db.prefs.sound&&audio){
+  const at=audio.currentTime;
+  [784,1046].forEach((f,j)=>{
+   const o=audio.createOscillator(),g=audio.createGain(),t=at+j*.2;
+   o.frequency.value=f;o.connect(g);g.connect(audio.destination);
+   g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.32);
+   o.start(t);o.stop(t+.34);
+  });
+ }
+ if(db.prefs.vibrate)navigator.vibrate?.([110,70,120]);
+}
+const wantsLock=()=>db.prefs.wake&&!document.hidden&&!!(db.timer?.end||session()?.since);
+async function syncLock(){
+ if(!wantsLock()){
+  if(lock){const l=lock;lock=null;l.release().catch(()=>{})}
+  return;
+ }
+ if(lock||requesting||!navigator.wakeLock)return;
+ requesting=true;
+ try{
+  const l=await navigator.wakeLock.request('screen');
+  if(!wantsLock())await l.release();else{lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}
+ }catch{}finally{requesting=false}
+}
+function pause(s){
+ if(s?.since){s.ms+=Math.max(0,Date.now()-s.since);s.since=0}
+}
+function startClock(s){if(!s.since)s.since=Date.now();s.started=true}
+function secondsLeft(){const t=db.timer;return t?t.end?Math.min(t.full,Math.max(0,Math.ceil((t.end-Date.now())/1000))):t.left:0}
+function setRest(seconds,label='Отдых',run=true){
+ db.timer=seconds?{day:db.day,label,full:seconds,left:seconds,end:run?Date.now()+seconds*1000:0}:null;
+}
+function toggleRest(){
+ const t=db.timer;if(!t)return;
+ t.left=secondsLeft()||t.full;t.end=t.end?0:Date.now()+1000*t.left;
+}
+function timerChange(action,n=0){
+ const t=db.timer;
+ if(action==='preset'){setRest(n);closeModal()}
+ else if(!t)return;
+ else if(action==='skip'){db.timer=null;closeModal()}
+ else if(action==='pause')toggleRest();
+ else if(action==='reset'){t.end=0;t.left=t.full}
+ else if(action==='add'){
+   t.left=Math.max(1,Math.min(86400,secondsLeft()+n));t.full=Math.max(t.full,t.left);
+   if(t.end)t.end=Date.now()+1000*t.left;
+ }
+ persist();drawTimer();
+ if(modal.open&&$('rest-detail'))restDialog();
+}
+function restDialog(){
+ const t=db.timer;
+ show('Таймер отдыха',`<div id="rest-detail" class="center">
+ <div class="sub">${esc(t?.label||'Выберите время отдыха')}</div>
+ <div class="bigtime" data-rest>${fmt(t?secondsLeft():90)}</div></div>
+ <div class="split tight">
+ ${B('timer:add:-15','−15 с','grow',t?'':'disabled')}
+ ${B(t?'timer:pause':'timer:preset:90',t?.end?'Пауза':'Старт','primary grow')}
+ ${B('timer:add:15','+15 с','grow',t?'':'disabled')}</div>
+ <div class="chips">${[45,60,75,90,120,150].map(n=>B('timer:preset:'+n,fmt(n),'',chosen(n===t?.full))).join('')}</div>
+ ${t?`<div class="grid">${B('timer:reset',I('reset')+'Сброс')+B('timer:skip','Пропустить','tinted')}</div>`:''}
+ <div class="sub center" id="lock-state"></div>`)
+}
+function drawTimer(){
+ const t=db.timer;timer.hidden=!t;
+ timer.innerHTML=t?`<div class="split tight">${B('restDialog',I('time')+`<span class="clocktext" data-rest>${fmt(secondsLeft())}</span>`,'timeropen flat',aria('Таймер отдыха, изменить время'))}
+ <div class="row tight">${B('timer:add:15','+15 с')+ic('timer:pause',t.end?'pause':'play',t.end?'Пауза отдыха':'Продолжить отдых','')+B('timer:skip','Пропустить','tinted')}</div></div>
+ <div class="track"><div><i id="rest-bar"></i></div></div>`:'';
+ document.body.classList.toggle('has-timer',!!t);
+ updateClocks();syncLock();
+}
+function updateClocks(){
+ const s=session(),t=db.timer;
+ document.querySelectorAll('[data-elapsed]').forEach(n=>{const time=fmt(elapsed(s));if(n.textContent!==time)n.textContent=time});
+ if($('lock-state'))$('lock-state').textContent=lock?'Экран остаётся активным':'';
+ if(!t)return;
+ const left=secondsLeft();
+ document.querySelectorAll('[data-rest]').forEach(n=>{if(n.textContent!==fmt(left))n.textContent=fmt(left)});
+ if($('rest-bar'))$('rest-bar').style.width=100*left/t.full+'%';
+ if(t.end&&left===0){
+   const justEnded=Date.now()-t.end<15000;
+   db.timer=null;persist();drawTimer();
+   if($('rest-detail'))closeModal();
+   if(justEnded&&!blocked)chime();
+   toast('Отдых завершён');
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateClocks();syncLock()}});
+window.addEventListener('pageshow',()=>{updateClocks();syncLock()});
+
+
+function current(){
+ if(session())return session();
+ if(!preview||preview.day!==db.day)preview={day:db.day,data:newSession(plan(),db.history)};
+ return preview.data;
+}
+function obtain(){return db.sessions[plan().id]??=current()}
+function pickDay(i,start=false){
+ if(i!==db.day){pause(session());db.timer=null;db.day=i;preview=null}
+ if(start)startClock(obtain());
+ persist();go('work');
+}
+function dayPicker(){
+ show('Выбор дня',`<div class="lines">${db.program.map((p,i)=>{
+ const s=db.sessions[p.id],last=db.history.find(h=>h.day===i);
+ const sub=s?count(s)+' из '+total(p)+' подходов':p.items.length+' упр. · '+setText(total(p))+(last?' · '+labelDate(last.date):'');
+ return B('day:'+i,`<span class="num">${i+1}</span><span class="grow"><b>${esc(p.title)}</b><span class="sub">${sub}</span></span>${I(i===db.day?'check':'right')}`,'rowbtn '+(i===db.day?'selected':''));
+ }).join('')}</div><p class="sub">При смене дня текущая тренировка останется на паузе, а отдых завершится.</p>`);
+}
+function exerciseList(p,s,action='jump'){
+ return p.items.map((x,i)=>{
+  const n=s?.values[i].filter(Boolean).length||0;
+  return B(action+':'+i,`<span class="num ${n===x.sets?'hit':''}">${n===x.sets?I('check'):pad(i+1)}</span><span class="grow"><b>${esc(x.name)}</b><span class="sub">${target(x)} · ${x.wait?fmt(x.wait):'Без отдыха'}</span></span><span class="sub">${n}/${x.sets}</span>`,'rowbtn '+(s?.idx===i?'selected':''));
+ }).join('');
+}
+function workPage(){
+ const p=plan(),s=current(),i=s.idx,x=p.items[i],a=s.values[i],j=s.pos,prev=previous(x,db.history),n=count(s),max=total(p);
+ const full=!a.includes(0),all=n===max;
+ const stage=s.started&&!s.since?'На паузе':s.since?'Идёт тренировка':'Секундомер';
+ const nxt=findNext(s,i);
+ const follow=nxt<0?null:p.items[nxt];
+ const step=B('clock',I(s.since?'pause':'play')+`<span data-elapsed>${fmt(elapsed(s))}</span>`,'clock',aria(s.since?'Пауза тренировки':'Запустить секундомер тренировки')+' title="'+stage+'"');
+ const strip=p.items.map((z,k)=>`<div style="flex:${z.sets};min-width:0"><i style="width:${100*s.values[k].filter(Boolean).length/z.sets}%"></i></div>`).join('');
+ const hints=x.tip||p.sub;
+ return `<header class="workhead stack compact">
+ <div class="split"><h1>${B('days',I('dumb')+'День '+(db.day+1)+' · '+esc(p.title.split(' · ')[0])+I('down'),'worktitle flat',aria('Выбрать день. День '+(db.day+1)+', '+p.title))}</h1>${step}</div>
+ <div><div class="split sub"><span>${n} из ${setText(max)}</span><span>${s.started&&!s.since?'На паузе':all?'План выполнен':p.title.includes(' · ')?esc(p.title.split(' · ').slice(1).join(' · ')):Math.round(n/max*100)+'%'}</span></div>
+ <div class="track" role="progressbar" aria-label="Подходы" aria-valuenow="${n}" aria-valuemax="${max}">${strip}</div></div></header>
+ <div class="columns"><div class="stack">
+ ${seg('mode',{focus:I('focus')+'Текущий подход',table:I('list')+'Все подходы'},db.prefs.view,'Вид упражнения')}
+ <article class="panel exercise" id="exercise">
+ <div class="split top"><div class="grow"><div class="tag">Упражнение ${i+1} из ${p.items.length}</div><h2>${esc(x.name)}</h2></div>
+ ${ic('tip','info','Техника выполнения','flat info','aria-expanded="'+openHint+'"')}</div>
+ <div class="meta"><span>${target(x)}</span>${B('quickRest',I('time')+(x.wait?'Отдых '+fmt(x.wait):'Таймер'),'link')}</div>
+ ${openHint?`<p class="hint">${esc(hints||'Подсказку можно добавить в редакторе программы.')}</p>`:''}
+ ${db.prefs.view==='focus'?focusPanel(x,s,a,j,prev,full,all):tablePanel(x,s,a,prev,full,all)}
+ </article>
+ <div class="next split">
+ ${follow?B('jump:'+nxt,`<span class="grow"><span class="sub">Далее</span><b>${esc(follow.name)}</b></span>${I('right')}`,'rowbtn grow'):`<div class="grow"><b>${all?'Все подходы выполнены':'Последнее упражнение'}</b></div>`}
+ ${s.last?ic('undo','undo','Отменить последний подход','flat muted'):''}
+ </div></div>
+ <aside class="stack workside">
+ <section class="panel"><div class="split"><h2>План дня</h2>${B('days','День '+(db.day+1)+I('down'),'link')}</div>
+ ${p.sub?'<p class="sub" style="margin-bottom:8px">'+esc(p.sub)+'</p>':''}
+ <div class="lines">${exerciseList(p,s)}</div></section>
+ <div class="grid">${B('notes',I('note')+(s.note||s.feeling||s.effort?'Мои заметки':'Заметки'),'tinted')+B('restDialog',I('time')+'Таймер','tinted')}</div>
+ ${B('finish',I('check')+'Завершить тренировку','wide large '+(all?'primary':'tinted'),n?'':'disabled')}
+ ${s.started||n||s.note||s.feeling||s.effort?B('resetDay','Сбросить текущую тренировку','flat muted'):''}
+ </aside></div>`;
+}
+function findNext(s,i){
+ for(let d=1;d<s.values.length;d++){
+  const k=(i+d)%s.values.length;if(s.values[k].includes(0))return k;
+ }
+ return -1;
+}
+function adjust(j,n,small){
+ const label=' в подходе '+(j+1);
+ return `<div class="${small?'row':'adjust'}">
+ ${ic('less:'+j,'minus','Уменьшить значение'+label,small?'flat':'',n<=1?'disabled':'')}
+ ${B('number:'+j,n,small?'flat editval':'rep',aria('Изменить значение'+label+', '+n))}
+ ${ic('more:'+j,'plus','Увеличить значение'+label,small?'flat':'',n>=9999?'disabled':'')}</div>`;
+}
+function comparison(x,a,prev){
+ const known=a.filter(v=>v>0),mixed=a.some(v=>v===-1);
+ const deltas=a.flatMap((v,k)=>v>0&&prev[k]>0?[v-prev[k]]:[]);
+ const delta=sum(deltas);
+ return `<div class="split wrap small"><b>${mixed?setText(a.filter(Boolean).length):reps(sum(known),x.unit)}</b>
+ ${db.prefs.compare&&deltas.length===known.length&&known.length?`<span class="green">${delta?(delta>0?'+':'')+delta+' к прошлому разу':'Как в прошлый раз'}</span>`:''}</div>`;
+}
+function donePanel(all){
+ return `<div class="complete"><span class="num hit">${I('check')}</span><h3>${all?'План выполнен':'Упражнение выполнено'}</h3></div>
+ ${B(all?'finish':'next',all?'Подвести итоги':'Следующее упражнение '+I('arrow'),'primary wide large')}`;
+}
+function focusPanel(x,s,a,j,prev,full,all){
+ const v=s.draft[s.idx][j];
+ const cells=a.map((r,k)=>B((r?'editSet:':'selectSet:')+k,r?I('check')+(r>0?r:''):k+1+'-й',r?'hit':'',chosen(!r&&j===k)+' '+aria('Подход '+(k+1)+(r===-1?', выполнен без числа':r?', '+reps(r,x.unit):'')))).join('');
+ return `<div class="sets" style="--n:${a.length<=5?a.length:a.length%4===0?4:Math.min(5,Math.ceil(a.length/2))}">${cells}</div>
+ ${full?comparison(x,a,prev)+donePanel(all):`<div class="focus"><b>Подход ${j+1} из ${x.sets}</b>
+ ${adjust(j,v,false)}
+ <span class="sub">${db.prefs.compare&&prev[j]>0?'В прошлый раз — '+reps(prev[j],x.unit):units[x.unit]}</span></div>
+ ${B('log:'+j,I('check')+'Записать '+reps(v,x.unit),'primary large wide')}`}`;
+}
+function tablePanel(x,s,a,prev,full,all){
+ return `<table class="matrix"><thead><tr><th>№</th><th>${db.prefs.compare?'Было':'План'}</th><th>Сегодня</th><th><span class="sr">Запись</span></th></tr></thead><tbody>
+ ${a.map((v,k)=>`<tr><td class="muted">${k+1}</td><td class="muted">${db.prefs.compare?value(prev[k]):x.lo}</td>
+ <td>${v?B('editSet:'+k,value(v),'flat green editval',aria('Изменить подход '+(k+1))):adjust(k,s.draft[s.idx][k],true)}</td>
+ <td>${ic((v?'remove:':'log:')+k,'check',(v?'Отменить':'Записать')+' подход '+(k+1),v?'tinted':s.pos===k?'primary':'',chosen(v))}</td></tr>`).join('')}
+ </tbody></table>
+ ${comparison(x,a,prev)}${full?donePanel(all):''}`;
+}
+function moveTo(s,i){
+ s.idx=i;s.pos=Math.max(0,s.values[i].indexOf(0));openHint=false;
+}
+function jump(i){moveTo(obtain(),i);commit(true);window.scrollTo(0,0)}
+function changeDraft(j,delta){
+ const s=obtain();s.pos=j;
+ s.draft[s.idx][j]=Math.max(1,Math.min(9999,s.draft[s.idx][j]+delta));commit();
+}
+function editNumber(j,logged){
+ const s=current(),i=s.idx,x=plan().items[i],n=logged&&s.values[i][j]>0?s.values[i][j]:s.draft[i][j];
+ show('Подход '+(j+1),`<p class="sub">${esc(x.name)}</p>${numberField('amount',units[x.unit],n,1,9999)}
+ ${logged?B('remove:'+j,'Снять отметку','danger'):''}`,f=>{
+   const live=obtain();live.draft[i][j]=+f.amount;
+   if(logged)live.values[i][j]=+f.amount;else live.pos=j;
+   closeModal();commit();
+ });modal.querySelector('input').select();
+}
+function logSet(j){
+ const s=obtain(),i=s.idx,a=s.values[i],x=plan().items[i];if(a[j])return;
+ if(!s.started)startClock(s);
+ a[j]=s.draft[i][j];s.last=[i,j];
+ const next=a.findIndex(v=>!v);
+ const k=findNext(s,i);
+ const advance=next<0&&k>=0&&db.prefs.advance;
+ if(next>=0)s.pos=next;else if(advance)moveTo(s,k);
+ if(next<0&&k<0)db.timer=null;
+ else if(db.prefs.auto)setRest(x.wait,x.name);
+ const msg='Записано — '+reps(a[j],x.unit);
+ $('announce').textContent=msg;
+ if(advance){toast('Далее · '+plan().items[k].name);window.scrollTo(0,0)}
+ commit(advance);
+}
+function takeBack(i,j){
+ const s=session();if(!s?.values[i]?.[j])return;
+ if(s.last?.[0]===i&&s.last[1]===j){db.timer=null;s.last=null}
+ s.values[i][j]=0;moveTo(s,i);s.pos=j;
+ closeModal();commit();toast('Отметка снята');
+}
+
+
+function noteFields(s){
+ return `<label>Самочувствие<select name="feeling">${options(['Без оценки',...feelings].map((x,i)=>[i,x]),s.feeling)}</select></label>
+ <label>Сложность тренировки<select name="effort">${options(['Без оценки','1 · Очень легко','2','3 · Легко','4','5 · Умеренно','6','7 · Тяжело','8','9','10 · Предельная нагрузка'].map((x,i)=>[i,x]),s.effort)}</select></label>
+ <label>Заметка<textarea name="note" maxlength="2000" rows="3" placeholder="Что получилось, что изменить в следующий раз">${esc(s.note)}</textarea></label>`;
+}
+const annotations=f=>({note:f.note.trim(),effort:+f.effort,feeling:+f.feeling});
+function noteDialog(finish=false){
+ const s=current(),p=plan(),n=count(s),max=total(p);
+ if(finish&&!n)return;
+ const partial=n<max;
+ show(finish?'Итоги тренировки':'Заметки',
+ (finish?`<div class="split"><b>${n} из ${setText(max)}</b><span data-elapsed>${fmt(elapsed(s))}</span></div>
+ ${partial?`<p class="hint">Осталось ${setText(max-n)}. Можно вернуться к занятию или сохранить неполную тренировку.</p>`:''}
+ ${summaryRows(snapshot(p,s))}
+ <label>Вес сегодня, кг · необязательно<input name="weight" type="number" step="0.1" max="650" min="1" inputmode="decimal" value="${weightOn(localDay())??''}"></label>`:'')+noteFields(s),f=>{
+   if(finish){
+     if(!session()||session()!==s||!count(s))return;
+     finishWorkout(s,f);
+   }else{
+     Object.assign(obtain(),annotations(f));closeModal();commit();toast('Заметка добавлена');
+   }
+ },finish?(partial?'Сохранить неполную тренировку':'Сохранить тренировку'):'Сохранить');
+}
+function snapshot(p,s){return p.items.map((x,i)=>({id:x.id,name:x.name,unit:x.unit,values:s.values[i].slice()}))}
+function summaryRows(items){
+ return `<div class="lines">${items.map(x=>`<div class="item"><div class="grow"><b>${esc(x.name)}</b><span class="sub">${x.values.map(value).join(' · ')} ${x.unit==='sec'?'с':x.unit==='leg'?'на ногу':'повт.'}</span></div>
+ <span class="sub">${x.values.filter(Boolean).length}/${x.values.length}</span></div>`).join('')}</div>`;
+}
+function finishWorkout(s,f){
+ const p=plan(),at=Date.now();
+ const h={key:uid(),day:db.day,title:'День '+(db.day+1)+' · '+p.title,date:localDay(at),at,done:count(s),total:total(p),seconds:elapsed(s),items:snapshot(p,s),...annotations(f)};
+ const wins=h.items.filter(x=>{
+   const best=Math.max(...x.values),prev=bestSet(x,db.history);
+   return best>prev&&prev>0;
+ });
+ if(f.weight)putWeight(h.date,+f.weight);
+ db.history.unshift(h);delete db.sessions[p.id];db.timer=null;
+ db.day=(db.day+1)%db.program.length;preview=null;openHint=false;
+ const saved=persist();closeModal();go('home');
+ show(saved?'Тренировка записана':'Сохраните копию',`<div class="complete">
+ <span class="num hit">${I('check')}</span><h3>${esc(h.title)}</h3><div>${h.done} из ${setText(h.total)} · ${fmt(h.seconds)}</div></div>
+ ${saved?'':empty('Браузер не записал данные. Скачайте резервную копию перед выходом.')+B('export','Скачать копию','tinted')}
+ ${wins.length?`<div class="tag">Новые рекорды</div>${wins.map(x=>`<div class="split"><span>${esc(x.name)}</span><b>${reps(Math.max(...x.values),x.unit)}</b></div>`).join('')}`:''}
+ ${B('history:'+h.key,'Открыть запись','wide tinted')+B('close','Готово','wide primary large')}`);
+}
+function bestSet(x,history){
+ let best=0;
+ for(const h of history)for(const e of h.items)if(e.id===x.id&&e.unit===x.unit)for(const v of e.values)best=Math.max(best,v);
+ return best;
+}
+function resetDay(){
+ ask('Сбросить тренировку?','Текущие отметки, время и заметки за этот день будут удалены. Записи в истории сохранятся.','Сбросить',()=>{
+   delete db.sessions[plan().id];db.timer=null;preview=null;openHint=false;commit();toast('Тренировка сброшена')
+ },true);
+}
+function historyRow(h){
+ return infoRow('history:'+h.key,'dumb',h.title,dayName(h.date)+' · '+h.done+'/'+h.total+' подх.'+(h.seconds?' · '+fmt(h.seconds):''));
+}
+function historyDetail(key){
+ const h=db.history.find(h=>h.key===key);if(!h)return;
+ show('Запись тренировки',`<div class="stack compact"><h3>${esc(h.title)}</h3>
+ <div class="sub">${dayName(h.date)} · ${labelDate(h.at,{hour:'2-digit',minute:'2-digit'})}</div>
+ <div class="wrap"><span class="badge">${h.done}/${h.total} подходов</span>${h.seconds?`<span class="badge">${I('time')}${fmt(h.seconds)}</span>`:''}</div></div>
+ ${h.items.length?summaryRows(h.items):empty('Старая запись. Известно только количество выполненных подходов.')}
+ ${h.feeling?`<p>Самочувствие · ${feelings[h.feeling-1]}</p>`:''}
+ ${h.effort?`<p>Сложность · ${h.effort}/10</p>`:''}
+ ${h.note?`<p class="hint">${esc(h.note)}</p>`:''}
+ <div class="grid">${B('editHistory:'+key,I('note')+'Изменить')+B('deleteHistory:'+key,I('trash')+'Удалить','danger')}</div>`);
+}
+function editHistory(key){
+ const h=db.history.find(h=>h.key===key);if(!h)return;
+ const fields=h.items.map((x,i)=>`<fieldset class="stack compact"><legend>${esc(x.name)} · ${units[x.unit].toLowerCase()}</legend><div class="grid">${x.values.map((v,j)=>`<label class="sub">Подход ${j+1}<input type="number" name="s${i}_${j}" inputmode="numeric" min="0" max="9999" value="${v>0?v:''}" placeholder="${v===-1?'Выполнен':'—'}"></label>`).join('')}</div></fieldset>`).join('');
+ show('Изменить запись',(fields?`<p class="sub">Чтобы снять отметку, укажите 0.</p>`:'')+fields+noteFields(h),f=>{
+   const items=copy(h.items);
+   items.forEach((x,i)=>x.values=x.values.map((v,j)=>{const a=f['s'+i+'_'+j];return a===''&&v===-1?-1:Number(a)}));
+   const done=items.length?sum(items.map(x=>x.values.filter(Boolean).length)):h.done;
+   if(!done){$('err').textContent='Оставьте хотя бы один выполненный подход.';return}
+   Object.assign(h,{items,done},annotations(f));preview=null;commit();historyDetail(key);
+ });
+}
+function deleteHistory(key){
+ ask('Удалить тренировку?','Эта запись исчезнет из истории и статистики.','Удалить',()=>{
+   db.history=db.history.filter(h=>h.key!==key);preview=null;commit();
+ },true);
+}
+
+
+const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const onDate=date=>db.history.filter(h=>h.date===date);
+const weightOn=date=>db.weight.find(w=>w.date===date)?.value;
+const kg=w=>Number(w).toLocaleString('ru-RU',{maximumFractionDigits:1})+' кг';
+const landscape=`<svg viewBox="0 0 520 254" aria-hidden="true" preserveAspectRatio="xMaxYMid slice">
+ <defs>
+ <linearGradient id="forest"><stop stop-color="#113f30"/><stop offset="1" stop-color="#458766"/></linearGradient>
+ <linearGradient id="shade"><stop stop-color="#103d30" stop-opacity=".96"/><stop offset=".48" stop-color="#103d30" stop-opacity=".77"/><stop offset="1" stop-color="#103d30" stop-opacity="0"/></linearGradient>
+ </defs>
+ <rect width="520" height="254" fill="url(#forest)"/>
+ <circle cx="439" cy="68" r="36" fill="#e2f5bc"/>
+ <path d="M75 132 210 45 301 122 360 73 424 127 520 47V254H75" fill="#84b68d"/>
+ <path d="M200 225 316 115 358 129 438 74 463 113 520 93V254H200" fill="#599876"/>
+ <path d="M26 166Q120 97 247 150T520 107V254H26" fill="#2c7658"/>
+ <path d="M45 145Q142 108 272 173T520 153V254H45" fill="#1c5745"/>
+ <path d="M0 148C169 132 237 292 520 184V254H0" fill="#123d32"/>
+ <path d="M482 155Q390 190 420 203T355 254h-44Q440 217 405 206T482 155" fill="#b0d7a4" opacity=".8"/>
+ <rect width="520" height="254" fill="url(#shade)"/>
+ </svg>`;
+function homePage(){
+ const date=new Date(),start=plusDays(date,-((date.getDay()+6)%7)),today=localDay(),s=session(),p=plan();
+ const week=weekdays.map((w,j)=>{const d=plusDays(start,j),key=localDay(d);return {w,d,key,n:onDate(key).length}});
+ const completed=sum(week.map(z=>z.n)),goal=db.prefs.goal;
+ const last=db.history[0],mass=db.weight[0];
+ return title('Сегодня',labelDate(date,{weekday:'long',day:'numeric',month:'long'}),ic('nav:settings','settings','Настройки'))+
+ `<div class="columns"><div class="stack">
+ <section class="hero">${landscape}<div><div class="tag">${s?.started||count(s)?'Текущая тренировка':'Следующая тренировка'} · День ${db.day+1}</div>
+ <h2>${esc(p.title)}</h2><p class="small">${s?.started||count(s)?count(s)+' из '+setText(total(p))+' · <span data-elapsed>'+fmt(elapsed(s))+'</span>':words(p.items.length,'упражнение','упражнения','упражнений')+' · '+setText(total(p))}</p></div>
+ ${B('start',(s?.started||count(s)?'Продолжить':'Начать тренировку')+I('arrow'))}</section>
+ <section class="panel stack">
+ <div class="split"><h2>Эта неделя</h2><span class="badge">${completed} из ${goal}</span></div>
+ <div class="week">${week.map(({key,d,w,n})=>B('date:'+key,`<small>${w}</small><span class="${n?'mark':''} ${today===key?'today':''}">${n?I('check'):d.getDate()}</span>`,'',aria(labelDate(key)+', тренировок '+n))).join('')}</div>
+ <p class="sub">${completed>=goal?'Цель недели выполнена':completed?'До цели '+words(goal-completed,'тренировка','тренировки','тренировок'):'Цель на неделю — '+words(goal,'тренировка','тренировки','тренировок')}</p></section>
+ <section class="panel"><div class="split"><h2>Вес тела</h2>${ic('weight','plus','Записать вес','tinted')}</div>
+ ${mass?`<div class="split"><span class="stat">${kg(mass.value)}</span><span class="sub">${dayName(mass.date)}</span></div>`:'<p class="sub">Первое измерение появится на графике прогресса.</p>'}</section></div>
+ <aside class="stack">
+ <section class="panel stack compact"><div class="split"><h2>Программа</h2>${B('editDay:'+db.day,'Изменить','link')}</div>
+ <div class="lines">${db.program.map((d,i)=>{
+   const a=db.sessions[d.id];
+   return B('day:'+i,`<span class="num">${i+1}</span><span class="grow"><b>${esc(d.title)}</b><span class="sub">${a?count(a)+' из '+setText(total(d)):d.items.length+' упр. · '+setText(total(d))}</span></span>${I('right')}`,'rowbtn '+(i===db.day?'selected':''));
+ }).join('')}</div></section>
+ <section class="panel stack compact"><h2>Последняя тренировка</h2>${last?historyRow(last):empty('Здесь появится результат первой завершённой тренировки.')}</section>
+ </aside></div>`;
+}
+function putWeight(date,value){
+ db.weight=db.weight.filter(w=>w.date!==date);
+ db.weight.push({date,value});db.weight.sort((a,b)=>b.date.localeCompare(a.date));
+}
+function weightDialog(date=localDay()){
+ const old=weightOn(date);
+ show(old?'Изменить вес':'Записать вес',`<label>Дата<input type="date" name="date" id="weight-date" required min="1900-01-01" max="${localDay()}" value="${date}"></label>
+ ${numberField('value','Вес, кг',old??'',1,650,.1)}
+ <p class="sub" id="weight-sub">Одно измерение в день. Новое значение заменяет предыдущее за эту дату.</p>
+ ${old?B('delWeight:'+date,'Удалить измерение','danger'):''}`,f=>{
+   if(!validDay(f.date)||!validWeight(+f.value))return;
+   putWeight(f.date,+f.value);closeModal();
+   if(view==='progress'){selectedDate=f.date;month=f.date.slice(0,7);metric='weight'}
+   commit();toast('Вес записан');
+ });
+ $('weight-date').onchange=e=>{
+   const w=weightOn(e.target.value);$('weight-sub').textContent=w?'За эту дату уже записано '+kg(w)+'. Новое значение заменит запись.':'Одно измерение в день.';
+ };
+}
+function calendar(){
+ const d=atNoon(month+'-01'),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ const days=Array.from({length:n},(_,i)=>month+'-'+pad(i+1));
+ const selected=onDate(selectedDate),mass=weightOn(selectedDate),today=localDay();
+ return `<section class="panel stack compact">
+ <div class="split">${ic('month:-1','left','Предыдущий месяц')}
+ <h2 style="text-transform:capitalize;font-size:18px">${labelDate(d,{month:'long',year:'numeric'})}</h2>
+ ${ic('month:1','right','Следующий месяц','flat',month>=today.slice(0,7)?'disabled':'')}</div>
+ <div class="calendar">
+ ${weekdays.map(w=>`<small>${w}</small>`).join('')}
+ ${'<i></i>'.repeat((d.getDay()+6)%7)}
+ ${days.map(key=>{
+ const hits=onDate(key).length,w=weightOn(key);
+ const cls=[hits?'mark':'',today===key?'today':'',key===selectedDate?'chosen':''].join(' ');
+ return B('date:'+key,`<span class="${cls}">${Number(key.slice(8))}</span>`,w?'weightday':'',chosen(key===selectedDate)+' '+aria(dayName(key)+', тренировок '+hits+(w?', '+kg(w):''))+(key>today?' disabled':''));
+ }).join('')}</div>
+ <div class="split wrap"><b>${dayName(selectedDate)}</b>${B('weight:'+selectedDate,I('weight')+(mass?kg(mass):'Добавить вес'),'link')}</div>
+ <div class="lines">${selected.length?selected.map(historyRow).join(''):'<p class="sub">За этот день тренировок нет.</p>'}</div>
+ </section>`;
+}
+
+
+function records(){
+ const best=new Map();
+ for(const h of db.history)for(const e of h.items){
+  const key=e.id+'_'+e.unit;
+  const n=Math.max(0,...e.values);
+  if(n>(best.get(key)?.n||0))best.set(key,{name:e.name,unit:e.unit,n,key,date:h.date,record:h.key});
+ }
+ return Array.from(best.values());
+}
+function timeline(){
+ const today=new Date(),year=period==='year';
+ const slots=Array.from({length:year?12:30},(_,i)=>{
+   const d=year?new Date(today.getFullYear(),today.getMonth()-11+i,1,12):plusDays(today,i-29);
+   const name=year?labelDate(d,{month:'short'}).replace('.',''):pad(d.getDate())+'.'+pad(d.getMonth()+1);
+   return {date:localDay(d).slice(0,year?7:10),name,label:year?labelDate(d,{month:'long',year:'numeric'}):dayName(localDay(d)),v:['sets','sessions','minutes'].includes(metric)?0:null};
+ });
+ const map=new Map(slots.map(r=>[r.date,r]));
+ const take=key=>map.get(key.slice(0,year?7:10));
+ let count=0,sets=0,secs=0;
+ for(const h of db.history){
+   const b=take(h.date);if(!b)continue;
+   count++;sets+=h.done;secs+=h.seconds;
+   if(metric==='sets')b.v+=h.done;
+   if(metric==='minutes')b.v+=h.seconds/60;
+   if(metric==='sessions')b.v++;
+   if(metric==='best')for(const x of h.items)if(x.id+'_'+x.unit===chartEx){
+    const high=Math.max(0,...x.values);if(high)b.v=Math.max(high,b.v||0);
+   }
+ }
+ if(metric==='weight')for(const w of db.weight){
+   const b=take(w.date);if(b&&b.v===null)b.v=w.value;
+ }
+ if(metric==='minutes')slots.forEach(b=>b.v=Math.round(b.v*10)/10);
+ return {slots,count,sets,mins:Math.round(secs/60)};
+}
+function chart(points,unit){
+ const data=points.filter(p=>p.v!==null),line=metric==='weight'||metric==='best';
+ if(!data.some(p=>p.v>0))return empty(metric==='weight'?'Добавьте измерение веса за этот период.':metric==='best'?'Для графика нужны записанные повторы или секунды.':'За этот период данных пока нет. Завершите тренировку, чтобы увидеть результат.');
+ const peak=Math.max(...data.map(p=>p.v)),low=line?Math.max(0,Math.floor(Math.min(...data.map(p=>p.v))-1)):0;
+ const high=peak<=1&&!line?1:Math.ceil(peak+(line?1:0));
+ const step=278/points.length,cx=j=>46+step*(j+.5),cy=v=>152-128*(v-low)/(high-low);
+ const marks=points.map((p,j)=>({...p,j})).filter(p=>p.v!==null);
+ const val=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:1});
+ const axis=[low,(low+high)/2,high].map(v=>`<line x1="46" x2="324" y1="${cy(v)}" y2="${cy(v)}"/><text x="40" y="${cy(v)+4}" text-anchor="end">${val(v)}</text>`).join('');
+ const ticks=[0,1,2,3,4].map(t=>{const j=Math.round(t*(points.length-1)/4);return `<text x="${cx(j)}" y="175" text-anchor="middle">${points[j].name}</text>`}).join('');
+ const path=line?`<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${marks.map(p=>cx(p.j)+','+cy(p.v)).join(' ')}"/>`:'';
+ const nodes=marks.map(({j,v,label})=>{
+   const tip=`<title>${esc(label)} · ${val(v)} ${unit}</title>`;
+   return line?`<circle cx="${cx(j)}" cy="${cy(v)}" r="3.6">${tip}</circle>`:`<rect x="${cx(j)-step*.36}" y="${cy(v)}" width="${step*.72}" height="${152-cy(v)}" rx="${step*.19}">${tip}</rect>`;
+ }).join('');
+ const shown=marks.filter(p=>p.v!==0).reverse();
+ const value=line?data[data.length-1].v:sum(data.map(p=>p.v));
+ return `<figure><figcaption class="split wrap"><span class="stat">${val(value)} <small>${unit}</small></span><span class="sub">${line?'Последнее значение':'За период'}</span></figcaption>
+ <svg class="chart" role="img" aria-label="Динамика за период. Точные значения в списке под графиком." viewBox="0 0 346 187">
+ ${axis+ticks+path}<g fill="var(--green)">${nodes}</g></svg></figure>
+ <details><summary>Значения по ${period==='year'?'месяцам':'дням'}</summary>
+ <div class="lines">${shown.map(p=>`<div class="split small" style="padding-block:7px"><span>${esc(p.label)}</span><b>${val(p.v)} ${unit}</b></div>`).join('')}</div></details>`;
+}
+function progressPage(){
+ const best=records();if(!best.some(x=>x.key===chartEx))chartEx=best[0]?.key||'';
+ const chosenEx=best.find(x=>x.key===chartEx);
+ const {count,sets,mins,slots}=timeline();
+ const labels=[['sets','Выполненные подходы'],['sessions','Тренировки'],['minutes','Время тренировок'],['best','Лучший подход'],['weight','Вес тела']];
+ const unit={sets:'подх.',sessions:'трен.',minutes:'мин',best:chosenEx?.unit==='sec'?'с':chosenEx?.unit==='leg'?'на ногу':'повт.',weight:'кг'}[metric];
+ return title('Прогресс','Статистика и история',ic('weight','weight','Записать вес'))+
+ `<div class="columns"><div class="stack">
+ <section class="panel stack">
+ ${seg('period',{month:'30 дней',year:'12 месяцев'},period,'Период графика')}
+ <div class="stats">${[[count,'Тренировок'],[sets,'Подходов'],[mins,'Минут']].map(([n,name])=>`<div><strong>${n}</strong><span class="sub">${name}</span></div>`).join('')}</div>
+ <label>Показатель<select id="metric">${options(labels,metric)}</select></label>
+ ${metric==='best'&&best.length?`<label>Упражнение<select id="exerciseSelect">${options(best.map(x=>[x.key,x.name]),chartEx)}</select></label>`:''}
+ ${metric==='weight'&&period==='year'?'<p class="sub">Последнее измерение за каждый месяц.</p>':''}
+ ${chart(slots,unit)}
+ ${metric==='weight'?B('weight',I('plus')+'Записать вес','tinted'):''}
+ </section>
+ <section class="panel stack compact"><h2>Личные рекорды</h2><p class="sub">Лучший подход за всё время</p>
+ ${best.length?`<div class="lines">${best.map(r=>infoRow('history:'+r.record,'medal',r.name,labelDate(r.date,{day:'numeric',month:'short',year:'numeric'}),`<b class="green">${reps(r.n,r.unit)}</b>`)).join('')}</div>`:empty('Здесь появятся лучшие результаты по каждому упражнению.')}</section>
+ </div><aside class="stack">${calendar()}
+ <section class="panel stack compact"><div class="split"><h2>История</h2><span class="badge">${db.history.length}</span></div>
+ ${db.history.length?`<div class="lines">${db.history.slice(0,pageSize).map(historyRow).join('')}</div>`:empty('Завершённые тренировки появятся здесь.')}
+ ${pageSize<db.history.length?B('moreHistory','Показать ещё','wide'):''}</section></aside></div>`;
+}
+
+
+let installEvent=null,offlineReady=location.protocol==='file:';
+function toggle(key,text,sub=''){
+ return `<label class="item"><span>${text}${sub?`<span class="sub">${sub}</span>`:''}</span><input type="checkbox" data-pref="${key}" ${db.prefs[key]?'checked':''}></label>`;
+}
+function settingsPage(){
+ return title('Настройки','Мой трекер')+
+ `<div class="columns"><div class="stack">
+ <section class="panel stack"><h2>Программа</h2>
+ <div class="lines">${db.program.map((p,i)=>infoRow('editDay:'+i,'note','День '+(i+1)+' · '+p.title,p.items.length+' упр. · '+setText(total(p)))).join('')}</div>
+ <label>Цель на неделю<select id="goal">${options(Array.from({length:7},(_,i)=>[i+1,words(i+1,'тренировка','тренировки','тренировок')]),db.prefs.goal)}</select></label>
+ </section>
+ <section class="panel stack"><h2>Внешний вид</h2>
+ ${seg('theme',{system:'Система',light:'Светлая',dark:'Тёмная'},db.prefs.theme,'Тема')}
+ ${seg('mode',{focus:'Текущий подход',table:'Все подходы'},db.prefs.view,'Вид упражнения')}
+ <div class="lines">${toggle('compare','Сравнение с прошлым разом')+toggle('advance','Переходить к следующему упражнению')}</div>
+ </section></div>
+ <aside class="stack">
+ <section class="panel stack compact"><h2>Отдых</h2>
+ <div class="lines">${toggle('auto','Запускать таймер после подхода')+toggle('sound','Звуковой сигнал')+toggle('vibrate','Вибрация','На устройствах с поддержкой вибрации')+toggle('wake','Оставлять экран включённым','Пока идёт тренировка или отдых, если доступно')}</div>
+ <div class="grid">${B('sound',I('sound')+'Проверить','',db.prefs.sound||db.prefs.vibrate?'':'disabled')+B('restDialog',I('time')+'Таймер','tinted')}</div></section>
+ <section class="panel stack"><h2>Мои данные</h2>
+ <p class="sub">Данные хранятся в этом браузере. Для переноса на другое устройство скачайте копию и загрузите её на новом устройстве.</p>
+ <div class="grid">${B('export',I('save')+'Экспорт','tinted')+B('import',I('upload')+'Импорт','tinted')}</div>
+ ${db.history.length?B('clear','Очистить историю','danger wide flat'):''}</section>
+ <section class="panel stack compact"><h2>Приложение</h2>
+ <p class="sub" id="offline">${offlineStatus()}</p>
+ ${installEvent?B('install','Установить на устройство','wide primary'):''}
+ <details><summary>Как установить на телефон</summary><p class="sub">Откройте веб-версию по HTTPS. На iPhone в Safari нажмите «Поделиться» и «На экран Домой». На Android в меню браузера выберите «Установить приложение» или «Добавить на главный экран».</p>
+ <p class="sub">Один раз загрузите приложение с интернетом. Когда появится сообщение о готовности, его можно открывать без сети. Сигнал таймера в фоне зависит от браузера.</p></details>
+ </section></aside></div>`;
+}
+function editDay(i){
+ editorDay=i;
+ const p=db.program[i],s=db.sessions[p.id];
+ const locked=s&&(count(s)||s.started||s.note||s.feeling||s.effort);
+ if(locked){
+   show('День '+(i+1)+' · '+p.title,`<p class="hint">Для этого дня есть активная тренировка. Завершите её или сбросьте отметки, чтобы изменить программу.</p>
+   ${B('day:'+i,'Перейти к тренировке','primary wide')}`);return;
+ }
+ show('Программа · День '+(i+1),`<div class="split"><h3>${esc(p.title)}</h3>${ic('rename','note','Изменить название дня')}</div>
+ <div class="lines">${p.items.map((x,j)=>`<div class="item tight">
+ ${B('editEx:'+j,`<span class="grow"><b>${esc(x.name)}</b><span class="sub">${target(x)} · ${fmt(x.wait)}</span></span>${I('note')}`,'rowbtn grow')}
+ <div class="row tight">${ic('raise:'+j,'up','Поднять упражнение','',j===0?'disabled':'')+ic('lower:'+j,'down','Опустить упражнение','',j===p.items.length-1?'disabled':'')}</div></div>`).join('')}</div>
+ ${p.items.length<30?B('editEx:-1',I('plus')+'Добавить упражнение','tinted wide'):''}
+ ${B('restoreDay','Вернуть исходный план дня','flat muted')+B('close','Готово','primary wide')}`);
+}
+function changeProgram(update){
+ const p=db.program[editorDay],d=copy(p);
+ update(d);
+ db.program[editorDay]=d;
+ delete db.sessions[d.id];preview=null;openHint=false;commit();editDay(editorDay);
+}
+function reorder(j,step){
+ changeProgram(p=>{const [x]=p.items.splice(j,1);p.items.splice(j+step,0,x)});
+}
+function renameDay(){
+ const p=db.program[editorDay];
+ show('Название дня',`<label>Название<input name="title" value="${esc(p.title)}" maxlength="60" required></label>
+ <label>Описание<textarea name="sub" maxlength="250">${esc(p.sub)}</textarea></label>`,f=>{
+ if(!f.title.trim()){$('err').textContent='Укажите название.';return}
+ changeProgram(p=>{p.title=f.title.trim();p.sub=f.sub.trim()});
+ });
+}
+function editEx(j){
+ const p=db.program[editorDay];
+ const x=p.items[j]||{id:uid(),name:'',sets:3,lo:8,hi:12,unit:'rep',wait:90,tip:''};
+ show(j<0?'Новое упражнение':'Изменить упражнение',`<label>Упражнение<input name="name" required maxlength="100" value="${esc(x.name)}"></label>
+ <label>Как считать<select name="unit">${options(Object.entries(units),x.unit)}</select></label>
+ <div class="grid">${numberField('sets','Подходы',x.sets,1,20)+numberField('wait','Отдых, с',x.wait,0,3600)+numberField('lo','Цель от',x.lo,1,9999)+numberField('hi','Цель до',x.hi,1,9999)}</div>
+ <label>Техника и варианты<textarea name="tip" maxlength="1500">${esc(x.tip)}</textarea></label>
+ ${j>=0?'<p class="sub">Для замены упражнения добавьте новое, чтобы вести рекорды отдельно.</p>':''}
+ <div class="grid">${B('editDay:'+editorDay,'Назад')+(j>=0&&p.items.length>1?B('delEx:'+j,'Удалить','danger'):'')}</div>`,f=>{
+   if(!f.name.trim()||+f.hi<+f.lo){$('err').textContent='Укажите название и проверьте границы цели.';return}
+   const item={id:x.id,name:f.name.trim(),unit:f.unit,sets:+f.sets,lo:+f.lo,hi:+f.hi,wait:+f.wait,tip:f.tip.trim()};
+   changeProgram(p=>{if(j<0)p.items.push(item);else p.items[j]=item});
+ });
+}
+function exportData(){
+ const raw=JSON.stringify({app:'calisthenics-tracker',version:3,exportedAt:new Date().toISOString(),state:db});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='tracker-'+localDay()+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('backup').addEventListener('change',async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+   const next=decode(await file.text());
+   show('Восстановить копию?',`<p>В копии ${words(next.history.length,'тренировка','тренировки','тренировок')} и ${words(next.weight.length,'измерение веса','измерения веса','измерений веса')}.</p>
+   <p class="sub">Программа, отметки, история, вес и настройки будут заменены. Сначала можно скачать текущие данные.</p>
+   ${B('export','Скачать текущие данные','tinted')+B('close','Отмена')}`,()=>{
+     if(!persist(next,true)){$('err').textContent='Не хватает места или недоступно хранилище. Текущие данные сохранены без изменений.';return}
+     db=next;preview=null;chartEx='';pageSize=12;closeModal();go('home');toast('Данные восстановлены');
+   },'Восстановить');
+ }catch{show('Не удалось открыть копию',`<p>Выберите корректный JSON-файл трекера. Текущие данные не изменились.</p>${B('close','Закрыть','wide')}`)}
+});
+function offlineStatus(){
+ return location.protocol==='file:'?'Автономный файл. Для работы интернет не нужен.':offlineReady?'Готово к работе без интернета.':'Для первого запуска веб-версии нужен интернет.';
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(view==='settings')render()});
+window.addEventListener('appinstalled',()=>{installEvent=null;if(view==='settings')render()});
+async function install(){
+ if(!installEvent)return;
+ const e=installEvent;installEvent=null;try{await e.prompt()}catch{toast('Откройте меню браузера для установки')}render();
+}
+
+
+const actions={
+ close:closeModal,nav:go,days:dayPicker,day:i=>pickDay(+i),start:()=>pickDay(db.day,true),
+ mode:v=>setThemePref('view',v),theme:v=>setThemePref('theme',v),
+ jump:i=>jump(+i),next:()=>{const k=findNext(current(),current().idx);if(k>=0)jump(k)},
+ clock:()=>{const s=obtain();if(s.since)pause(s);else startClock(s);commit()},
+ tip:()=>{openHint=!openHint;render()},
+ restDialog,quickRest:()=>{const x=plan().items[current().idx];if(!x.wait)return restDialog();setRest(x.wait,x.name);persist();drawTimer()},
+ timer:(a,v)=>timerChange(a,+v),
+ selectSet:j=>{obtain().pos=+j;commit()},
+ more:j=>changeDraft(+j,1),less:j=>changeDraft(+j,-1),
+ number:j=>editNumber(+j,false),editSet:j=>editNumber(+j,true),log:j=>logSet(+j),
+ remove:j=>takeBack(current().idx,+j),undo:()=>{const last=session()?.last;if(last)takeBack(...last)},
+ finish:()=>noteDialog(true),notes:()=>noteDialog(false),resetDay,
+ history:historyDetail,editHistory,deleteHistory,moreHistory:()=>{pageSize+=24;render()},
+ weight:date=>weightDialog(date||localDay()),
+ delWeight:date=>ask('Удалить измерение?',dayName(date)+' · '+kg(weightOn(date)),'Удалить',()=>{db.weight=db.weight.filter(w=>w.date!==date);commit()},true),
+ date:key=>{selectedDate=key;month=key.slice(0,7);if(view==='progress')render();else{go('progress');document.querySelector('.calendar').closest('section').scrollIntoView({block:'center'})}},
+ month:n=>{const d=atNoon(month+'-01');d.setMonth(d.getMonth()+Number(n));month=localDay(d).slice(0,7);selectedDate=month===localDay().slice(0,7)?localDay():month+'-01';render()},
+ period:p=>{period=p;render()},
+ editDay:i=>editDay(+i),rename:renameDay,editEx:j=>editEx(+j),
+ raise:j=>reorder(+j,-1),lower:j=>reorder(+j,1),
+ delEx:j=>ask('Удалить упражнение?',db.program[editorDay].items[+j].name+'. История останется в журнале.','Удалить',()=>changeProgram(p=>p.items.splice(+j,1)),true),
+ restoreDay:()=>ask('Вернуть исходный план?','Изменения выбранного дня будут отменены. История сохранится.','Вернуть',()=>changeProgram(p=>Object.assign(p,copy(original[editorDay])))),
+ sound:()=>{chime();toast('Проверка сигнала')},install,export:exportData,import:()=>$('backup').click(),
+ clear:()=>ask('Очистить историю?','Все завершённые тренировки и рекорды будут удалены. Измерения веса и активные тренировки сохранятся.','Очистить',()=>{db.history=[];preview=null;commit()},true)
+};
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-a]');
+ if(!button||button.disabled)return;
+ const [action,...args]=button.dataset.a.split(':');
+ if(['log','clock','quickRest','timer','sound','start'].includes(action))unlock();
+ actions[action]?.(...args);
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.pref){setThemePref(el.dataset.pref,el.checked);return}
+ if(el.id==='goal')setThemePref('goal',+el.value);
+ if(el.id==='metric'){metric=el.value;render();$('metric').focus({preventScroll:true})}
+ if(el.id==='exerciseSelect'){chartEx=el.value;render();$('exerciseSelect').focus({preventScroll:true})}
+});
+let lastDate=localDay();
+setInterval(()=>{
+ updateClocks();
+ const day=localDay();
+ if(day!==lastDate&&!modal.open){if(selectedDate===lastDate){selectedDate=day;month=day.slice(0,7)}lastDate=day;render()}
+},500);
+if(db.timer?.end&&db.timer.end<=Date.now()){db.timer=null;persist()}
+render();
+if('serviceWorker' in navigator&&window.isSecureContext){
+ navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{
+   offlineReady=true;if($('offline'))$('offline').textContent=offlineStatus();
+ }).catch(()=>{if($('offline'))$('offline').textContent='Копия для работы без сети пока недоступна.'});
+}
+
+
+</script>
 </body>
 </html>
